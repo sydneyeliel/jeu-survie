@@ -57,14 +57,6 @@ On garde ça pour les versions suivantes :
 
 ---
 
-## Technologies utilisés
-
-- Python 
-- PyGame 
-- Git pour la gestion de version
--
-
----
 
 ## Après le MVP
 
