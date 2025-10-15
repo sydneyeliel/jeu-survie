@@ -49,11 +49,11 @@ Le détail complet se trouve dans les fichiers séparés :
 
 | Membre | Tâches |
 |--------|--------|
-| [Nom 1] | - Setup du projet Git (README, .gitignore, structure)<br>- Création des issues<br>- Mise en place du tableau de bord<br>- Rédaction des documents (ce compte-rendu) |
-| [Nom 2] | - Création de la classe World/Map<br>- Génération de la carte (tiles : terre, eau, herbe)<br>- Placement des arbres<br>- Système de collision avec les obstacles |
-| [Nom 3] | - Création de la classe Player<br>- Système de déplacement (touches directionnelles)<br>- Gestion des entrées clavier<br>- Intégration des collisions |
-| [Nom 4] | - Création de la classe UI<br>- Affichage des jauges (santé, faim)<br>- Système de diminution progressive de la faim<br>- Écran de Game Over<br>- Inventaire basique |
-| [Nom 5] | - Recherche/création des sprites (personnage, arbres, eau, terre)<br>- Maquette de l'interface sur Figma/Penpot<br>- Palette de couleurs<br>- Documentation des assets |
+| [Nom 1] | à définir |
+| [Nom 2] | à définir |
+| [Nom 3] | à définir |
+| [Nom 4] | à définir |
+| [Nom 5] | à définir |
 
 
 **Objectif de la semaine :** Avoir les fondations du jeu avec un personnage qui se déplace sur une carte.
@@ -74,6 +74,6 @@ Le détail complet se trouve dans les fichiers séparés :
 | Semaines 1-4 | MVP : Carte + Personnage + Survie + Pêche/Alimentation |
 | Semaines 5-6 | V2 : Feu, cuisson, coupe d'arbres, système écologique |
 | Semaine 7 | V3 : IA des ours, combat, remparts |
-| Semaine 8 | Polish, fonctionnalités optionnelles si temps, préparation présentation |
+| Semaine 8 | Polish, fonctionnalités optionnelles si le temps nous le permet, préparation de notre présentation |
 
 ---
