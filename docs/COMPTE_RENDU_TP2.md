@@ -1,4 +1,4 @@
-# Compte-rendu TP2 - Island Survival
+# Compte-rendu TP2 - Jeu de survie
 
 **Équipe :** Simpson
 
