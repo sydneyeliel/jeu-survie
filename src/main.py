@@ -1,11 +1,11 @@
-# Jeu survie sur une ile
 import pygame
-from jeu import Jeu  # Import de la classe Jeu
+from game import Game
+
+def main():
+    pygame.init()
+    game = Game()
+    game.run()
+    pygame.quit()
 
 if __name__ == "__main__":
-    pygame.init()
-    jeu = Jeu()
-    jeu.run()
-
-
-    
+    main()
