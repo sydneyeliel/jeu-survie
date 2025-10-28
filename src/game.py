@@ -1,6 +1,6 @@
 import pygame
 from world import World
-
+from player import Player
 class Game:
     def __init__(self):
         # Crée la fenêtre
@@ -15,27 +15,58 @@ class Game:
         
         # Charge le monde
         self.world = World()
-    
+
+        # Instancie le jour
+        self.player = Player(1600, 1600)
+
+        # Ajoute le joueur au groupe pyscroll
+        self.world.add_player(self.player)
+
     def run(self):
         # Boucle principale
         while self.running:
+            dt = self.get_delta_time()
             self.handle_events()
-            self.update()
+            self.update(dt)
             self.render()
-            self.clock.tick(60)  # 60 FPS
     
+    def get_delta_time(self):
+        return self.clock.tick(0) / 1000  # Pas de limite FPS, dt en secondes
+    
+
     def handle_events(self):
         # Gère les événements (fermeture, etc.)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_LEFT:
+                    self.player.left_pressed = True
+                if event.key == pygame.K_RIGHT:
+                    self.player.right_pressed = True
+                if event.key == pygame.K_UP:
+                    self.player.up_pressed = True
+                if event.key == pygame.K_DOWN:
+                    self.player.down_pressed = True
+
+            if event.type == pygame.KEYUP:
+                if event.key == pygame.K_LEFT:
+                    self.player.left_pressed = False
+                if event.key == pygame.K_RIGHT:
+                    self.player.right_pressed = False
+                if event.key == pygame.K_UP:
+                    self.player.up_pressed = False
+                if event.key == pygame.K_DOWN:
+                    self.player.down_pressed = False
+
     
-    def update(self):
-        # Pour l'instant rien, plus tard le player sera ici
-        pass
+    def update(self, dt):
+        self.player.update(dt) # met à jour le joueur
+
     
     def render(self):
+            # Met à jour la caméra AVANT de dessiner
+        self.world.update_camera(self.player.position.x, self.player.position.y)
         # Dessine tout
-        self.screen.fill((0, 0, 0))  # Fond noir
         self.world.render(self.screen)
         pygame.display.flip()
