@@ -35,7 +35,7 @@ class Game:
     
 
     def handle_events(self):
-        # Gère les événements (fermeture, etc.)
+        # Gère les événements (fermeture, etc.) // plus tard faudra créer un systeme qui gère tous les events du jeu
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
@@ -65,7 +65,7 @@ class Game:
 
     
     def render(self):
-            # Met à jour la caméra AVANT de dessiner
+        # Met à jour la caméra AVANT de dessiner
         self.world.update_camera(self.player.position.x, self.player.position.y)
         # Dessine tout
         self.world.render(self.screen)
