@@ -31,8 +31,8 @@ class World:
         self.camera_y = center_y
     
         # Taille de la deadzone (en pixels)
-        self.deadzone_width = 400   # Zone de 400px de large
-        self.deadzone_height = 300  # Zone de 300px de haut
+        self.deadzone_width = 300   # Zone de 400px de large
+        self.deadzone_height = 200  # Zone de 300px de haut
     
     def add_player(self, player):
         # Ajoute le joueur au groupe pyscroll
