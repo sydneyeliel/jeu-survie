@@ -1,6 +1,6 @@
 import pygame
 from world import World
-from player import Player
+from entities.player import Player
 class Game:
     def __init__(self):
         # Crée la fenêtre
@@ -70,3 +70,23 @@ class Game:
         # Dessine tout
         self.world.render(self.screen)
         pygame.display.flip()
+
+
+
+
+
+
+
+
+
+
+
+
+        class SurvivalSystem {
+        -int health
+        +__init__()
+        +update(float dt) // tu le feras plus tard
+        +eat(int value)
+        +take_damage(int amount)
+        +is_dead() bool
+    }
