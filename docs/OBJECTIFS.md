@@ -5,7 +5,7 @@
 ### 📹 Système de caméra
 - [ ] Créer la classe `Camera`
 - [ ] La caméra suit le joueur automatiquement
-- [ ] Implémenter le zoom/dézoom
+- [ ] Implémenter le zoom/dézoom (V2)
 
 ### 🎮 EventManager
 - [ ] Créer la classe `EventManager`
@@ -23,8 +23,6 @@
 - [ ] Trouver/créer sprite du personnage
 - [ ] Trouver/créer sprites des arbres
 - [ ] Trouver/créer sprites des rochers
-- [ ] Trouver/créer tileset pour l'eau
-- [ ] Trouver/créer tileset pour la terre/herbe
 - [ ] Organiser tout dans `assets/sprites/`
 
 ### 🖥️ Interface utilisateur
@@ -33,9 +31,9 @@
 - [ ] Afficher la barre d'écologie (V2)
 - [ ] Afficher le nombre de poissons
 
-### 🎮 Organisation de game.py
-- [ ] Instancier tous les modules
-- [ ] Connecter EventManager
-- [ ] Connecter CollisionManager
-- [ ] Connecter Interface
-- [ ] Tester que tout fonctionne ensemble
+### Inventory 
+- [ ] Créer la classe `Inventory`
+- [ ] Gérer la collecte des poissons
+- [ ] Gérer la collecte du bois, des repousses d'arbres (V2)
+
+
