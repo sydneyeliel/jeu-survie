@@ -7,9 +7,9 @@ class Player(pygame.sprite.Sprite):  # ← Hérite de Sprite
         self.speed = 300
         self.position = pygame.Vector2(x, y)
         
-        # Crée l'image du sprite (rectangle rouge)
+        # Crée l'image du sprite (rectangle)
         self.image = pygame.Surface((32, 32))
-        self.image.fill((255, 0, 0))  # Rouge
+        self.image.fill((0, 0, 0))  
         
         # Rect pour la position
         self.rect = self.image.get_rect()
