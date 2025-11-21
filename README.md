@@ -1,6 +1,6 @@
-# 🏝️ Projet : Island Survival
+# 🏝️ Projet : Jeu de survie
 
-Bienvenue dans **Island Survival**, un jeu de survie 2D développé en **Python / PyGame**, où vos actions ont un impact direct sur l'écosystème de l'île.
+Notre jeu, est un jeu de survie 2D développé en **Python / PyGame**, où vos actions ont un impact direct sur l'écosystème de l'île.
 Ce README présente le projet, ses objectifs, ses technologies et les fichiers importants pour suivre son développement.
 
 ---
