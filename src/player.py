@@ -43,3 +43,5 @@ class Player(pygame.sprite.Sprite):  # ← Hérite de Sprite
         
         self.position += movement
         self.rect.center = self.position  # ← Met à jour le rect
+
+        

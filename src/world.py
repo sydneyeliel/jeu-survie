@@ -7,7 +7,6 @@ class World:
     def __init__(self):
         BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tmx_file = os.path.join(BASE_DIR, "assets", "maps", "island.tmx")
-        
         self.tmx_data = pytmx.load_pygame(tmx_file)
         map_data = pyscroll.data.TiledMapData(self.tmx_data)
         
@@ -33,6 +32,7 @@ class World:
         # Taille de la deadzone (en pixels)
         self.deadzone_width = 300   # Zone de 400px de large
         self.deadzone_height = 200  # Zone de 300px de haut
+
     
     def add_player(self, player):
         # Ajoute le joueur au groupe pyscroll

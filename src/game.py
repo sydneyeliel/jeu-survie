@@ -3,6 +3,7 @@ from world import World
 from entities.player import Player
 class Game:
     def __init__(self):
+        
         # Crée la fenêtre
         self.screen = pygame.display.set_mode((1280, 720))
         pygame.display.set_caption("Island Survival - MVP")
