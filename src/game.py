@@ -1,9 +1,9 @@
 import pygame
 from world import World
-from entities.player import Player
+from player import Player
+from systems.collisionManager import CollisionManager
 class Game:
     def __init__(self):
-        
         # Crée la fenêtre
         self.screen = pygame.display.set_mode((1280, 720))
         pygame.display.set_caption("Island Survival - MVP")
@@ -17,11 +17,14 @@ class Game:
         # Charge le monde
         self.world = World()
 
-        # Instancie le jour
+        # Instancie le joueur
         self.player = Player(1600, 1600)
 
         # Ajoute le joueur au groupe pyscroll
         self.world.add_player(self.player)
+
+        # ===== Initialise le collision manager =====
+        self.collision_manager = CollisionManager(self.world.tmx_data)
 
     def run(self):
         # Boucle principale
@@ -32,11 +35,11 @@ class Game:
             self.render()
     
     def get_delta_time(self):
-        return self.clock.tick(0) / 1000  # Pas de limite FPS, dt en secondes
+        return self.clock.tick(60) / 1000  # 60 FPS, dt en secondes
     
 
     def handle_events(self):
-        # Gère les événements (fermeture, etc.) // plus tard faudra créer un systeme qui gère tous les events du jeu
+        # Gère les événements (fermeture, etc.)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
@@ -62,32 +65,15 @@ class Game:
 
     
     def update(self, dt):
-        self.player.update(dt) # met à jour le joueur
+        # Met à jour le joueur en passant le collision_manager
+        self.player.update(dt, self.collision_manager)
 
     
     def render(self):
         # Met à jour la caméra AVANT de dessiner
         self.world.update_camera(self.player.position.x, self.player.position.y)
+        
         # Dessine tout
         self.world.render(self.screen)
+        
         pygame.display.flip()
-
-
-
-
-
-
-
-
-
-
-
-
-        class SurvivalSystem {
-        -int health
-        +__init__()
-        +update(float dt) // tu le feras plus tard
-        +eat(int value)
-        +take_damage(int amount)
-        +is_dead() bool
-    }
