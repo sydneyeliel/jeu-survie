@@ -30,23 +30,18 @@ class World:
         self.camera_y = center_y
     
         # Taille de la deadzone (en pixels)
-        self.deadzone_width = 300   # Zone de 400px de large
-        self.deadzone_height = 200  # Zone de 300px de haut
-
-        #self.walls = []
-        #for obj in self.tmx_data.objects:
-         #   if obj.name == "collision":
-
+        self.deadzone_width = 300
+        self.deadzone_height = 200
     
     def add_player(self, player):
         # Ajoute le joueur au groupe pyscroll
         self.group.add(player)
-    
+
+    def get_camera_offset(self):
+        return (self.camera_x, self.camera_y)
+
     def update_camera(self, player_x, player_y):
         # Calcule les limites de la deadzone
-        screen_center_x = 1280 / 2  # 640
-        screen_center_y = 720 / 2   # 360
-    
         deadzone_left = self.camera_x - self.deadzone_width / 2
         deadzone_right = self.camera_x + self.deadzone_width / 2
         deadzone_top = self.camera_y - self.deadzone_height / 2
