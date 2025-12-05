@@ -2,56 +2,77 @@ import pygame
 import pytmx
 
 class CollisionManager:
-    """Gère la zone de jeu (polygone 'map'). Le joueur ne peut PAS sortir."""
+    """Gère les collisions du joueur :
+       - Polygone 'map' (limite de la carte)
+       - Rectangles de collision (arbres, rochers, etc.)
+    """
 
     def __init__(self, tmx_data):
         self.map_polygon = None
-        self.load_map_polygon(tmx_data)
+        self.collision_rects = []
+        self.load_collision_data(tmx_data)
 
-    def load_map_polygon(self, tmx_data):
-        """Charge un unique polygone appelé 'map' dans Tiled."""
+    # ============================================================
+    # CHARGEMENT DES COLLISIONS DEPUIS TILED
+    # ============================================================
+
+    def load_collision_data(self, tmx_data):
+        """Charge :
+           - le polygone de boundary 'map'
+           - les rectangles de collision (tree_rect / collision_object)
+        """
+
         for layer in tmx_data.visible_layers:
             if isinstance(layer, pytmx.TiledObjectGroup):
                 for obj in layer:
 
-                    # On accepte name="map" ou type="map"
-                    if obj.name == "map" or obj.type == "map":
-                        if hasattr(obj, "points") and obj.points:
-                            self.map_polygon = [(p[0], p[1]) for p in obj.points]
-                            print(f"✓ Polygone MAP chargé : {len(self.map_polygon)} points")
-                            return
-        
-        print("❌ Aucun polygone 'map' trouvé dans Tiled !")
+                    # ---------- POLYGONE MAP ----------
+                    if (obj.name == "map" or obj.type == "map") and hasattr(obj, "points"):
+                        self.map_polygon = [(p[0], p[1]) for p in obj.points]
+                        print(f"✓ Polygone MAP chargé : {len(self.map_polygon)} points")
+                    
+                    # ---------- COLLISION ARBRES / OBJETS ----------
+                    if obj.name == "tree_rect" or obj.type == "collision_object":
+                        rect = pygame.Rect(obj.x, obj.y, obj.width, obj.height)
+                        self.collision_rects.append(rect)
+
+        print(f"✓ {len(self.collision_rects)} objets de collision chargés")
 
     # ============================================================
-    # COLLISION : empêcher le joueur de sortir du polygone map
+    # DÉTECTION DE COLLISION
     # ============================================================
 
     def check_collision(self, rect):
-        """Retourne True si le rect sort du polygone 'map'."""
-        if self.map_polygon is None:
-            return False  # aucune map → pas de limite
+        """Retourne True si le joueur :
+           - sort du polygone 'map'
+           - touche un obstacle rectangle
+        """
 
-        # Tous les coins doivent être DANS le polygone
-        corners = [
-            (rect.left, rect.top),
-            (rect.right, rect.top),
-            (rect.left, rect.bottom),
-            (rect.right, rect.bottom)
-        ]
+        # ---------- COLLISION BOUNDARY POLYGONE ----------
+        if self.map_polygon:
+            corners = [
+                (rect.left, rect.top),
+                (rect.right, rect.top),
+                (rect.left, rect.bottom),
+                (rect.right, rect.bottom)
+            ]
 
-        for c in corners:
-            if not self.point_in_polygon(c, self.map_polygon):
-                return True  # 🟥 collision = sortie de la map
+            for c in corners:
+                if not self.point_in_polygon(c, self.map_polygon):
+                    return True  # sortie de la map
 
-        return False  # 🟩 OK, le joueur est dedans
+        # ---------- COLLISION AVEC LES OBJETS ----------
+        for r in self.collision_rects:
+            if rect.colliderect(r):
+                return True
+
+        return False
 
     # ============================================================
-    # Test point vs polygone
+    # POINT DANS POLYGONE (ray casting)
     # ============================================================
 
     def point_in_polygon(self, point, polygon):
-        """Test ray-casting."""
         x, y = point
         inside = False
 
