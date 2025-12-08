@@ -18,7 +18,7 @@ class World:
         # Crée un groupe pour gérer les sprites avec scrolling
         self.group = pyscroll.PyscrollGroup(
             map_layer=self.map_layer,
-            default_layer=2  # Layer où le joueur apparaît
+            default_layer=1 # Layer où le joueur apparaît
         )
         
         center_x = (self.tmx_data.width * self.tmx_data.tilewidth) / 2
