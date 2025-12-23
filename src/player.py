@@ -1,6 +1,5 @@
 import pygame
-# 1. IMPORT IMPORTANT
-from playerStats import PlayerStats
+from playerStats import PlayerStats  
 
 class Player(pygame.sprite.Sprite):
     def __init__(self, x, y):
@@ -12,7 +11,7 @@ class Player(pygame.sprite.Sprite):
         # --- SPRITESHEET ---
         self.spritesheet = pygame.image.load("assets/tilesets/player.png").convert_alpha()
 
-        # Dimensions d'un sprite 
+        # Dimensions d'un sprite
         self.sprite_width = 32
         self.sprite_height = 32
 
@@ -26,7 +25,7 @@ class Player(pygame.sprite.Sprite):
         self.frames = {}
         for row, direction in enumerate(self.directions):
             self.frames[direction] = []
-            for col in range(3):  # 3 frames par direction
+            for col in range(3):
                 frame = self.spritesheet.subsurface(
                     (col*self.sprite_width, row*self.sprite_height, self.sprite_width, self.sprite_height)
                 )
@@ -36,8 +35,6 @@ class Player(pygame.sprite.Sprite):
         self.direction = "down"
         self.current_frame = 0
         self.image = self.frames[self.direction][self.current_frame]
-
-        # Rect basé sur l’image
         self.rect = self.image.get_rect()
         self.rect.center = (int(self.position.x), int(self.position.y))
 
@@ -49,7 +46,10 @@ class Player(pygame.sprite.Sprite):
 
         # Timer animation
         self.anim_timer = 0
-        self.anim_speed = 0.15  # temps entre frames
+        self.anim_speed = 0.15
+
+        # --- NOUVEL ATTRIBUT stats ---
+        self.stats = PlayerStats()  # <-- IMPORTANT, permet au HUD et aux événements de fonctionner
 
     def update(self, dt, collision_manager=None):
         # --- CALCUL DU MOUVEMENT ---
@@ -63,44 +63,34 @@ class Player(pygame.sprite.Sprite):
         if self.down_pressed:
             movement.y += 1
 
-        # Normalisation diagonale
         if movement.length() != 0:
             movement = movement.normalize() * self.speed * dt
 
-        # ===== COLLISIONS =====
         old_position = self.position.copy()
         self.position += movement
         self.rect.center = (int(self.position.x), int(self.position.y))
 
-        if collision_manager:
-            if collision_manager.check_collision(self.rect):
-                # Annule le mouvement si collision
-                self.position = old_position
-                self.rect.center = (int(self.position.x), int(self.position.y))
+        if collision_manager and collision_manager.check_collision(self.rect):
+            self.position = old_position
+            self.rect.center = (int(self.position.x), int(self.position.y))
 
-        # --- DIRECTION ET ANIMATION ---
         self.direction = self.get_direction_from_vector(movement)
 
         if movement.length() != 0:
             self.anim_timer += dt
             if self.anim_timer >= self.anim_speed:
                 self.anim_timer = 0
-                self.current_frame = (self.current_frame + 1) % 3  # 3 frames par direction
+                self.current_frame = (self.current_frame + 1) % 3
         else:
-            self.current_frame = 0  # idle
+            self.current_frame = 0
 
-        # Met à jour l’image
         self.image = self.frames[self.direction][self.current_frame]
 
     def get_direction_from_vector(self, movement):
         x = movement.x
         y = movement.y
-
-        # Idle → garde dernière direction
         if x == 0 and y == 0:
             return self.direction
-
-        # Diagonales d'abord
         if x > 0 and y > 0:
             return "down_right"
         elif x < 0 and y > 0:
@@ -109,8 +99,6 @@ class Player(pygame.sprite.Sprite):
             return "up_right"
         elif x < 0 and y < 0:
             return "up_left"
-
-        # Axes simples
         if x > 0:
             return "right"
         elif x < 0:
@@ -119,5 +107,4 @@ class Player(pygame.sprite.Sprite):
             return "down"
         elif y < 0:
             return "up"
-
         return self.direction
