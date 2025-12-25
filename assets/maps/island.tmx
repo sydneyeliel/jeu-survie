@@ -843,7 +843,7 @@
 </data>
  </layer>
  <objectgroup id="33" name="camp_fire">
-  <object id="128" name="fire_rect" type="collison_object" x="1136.38" y="2121.35" width="31.7659" height="47.2415"/>
+  <object id="128" name="fire_rect" type="collison_object" x="1137.83" y="2145.74" width="28.9013" height="21.3429"/>
  </objectgroup>
  <objectgroup id="2" name="Calque d'Objets 1" locked="1">
   <object id="29" name="map" x="1383.51" y="347.003">
