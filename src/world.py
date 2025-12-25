@@ -31,6 +31,10 @@ class World:
     def add_player(self, player):
         # Ajoute le joueur au groupe pyscroll
         self.group.add(player)
+        
+    def add_enemy(self, enemy):
+        # On ajoute l'ennemi au même groupe que le joueur et la map
+        self.group.add(enemy)
 
     def get_camera_offset(self):
         return (self.camera_x, self.camera_y)

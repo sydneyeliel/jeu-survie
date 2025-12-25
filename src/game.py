@@ -2,7 +2,7 @@ import pygame
 from world import World
 from player import Player
 from systems.collisionManager import CollisionManager
-
+from enemy import Enemy  # <--- 1. NOUVEAU : On importe la classe Enemy
 # --- 1. IMPORT DU HUD ---
 from hud import HUD
 
@@ -18,7 +18,11 @@ class Game:
         self.player = Player(1600, 1600)
         self.world.add_player(self.player)
         self.collision_manager = CollisionManager(self.world.tmx_data)
-        
+        # --- 2. CRÉATION DE L'ENNEMI ---
+        # On le place un peu à côté du joueur (1600, 1600) pour le voir direct
+        self.enemy = Enemy(1700, 1700) # <--- NOUVEAU
+        # Ajout au monde (grâce à la nouvelle fonction)
+        self.world.add_enemy(self.enemy)
         # --- 2. INITIALISATION DU HUD ---
         # On le crée ici et on lui donne les stats du joueur
         self.hud = HUD(self.player.stats)
@@ -61,7 +65,7 @@ class Game:
 
     def update(self, dt):
         self.player.update(dt, self.collision_manager)
-        
+        self.enemy.update(dt, self.player, self.collision_manager) # <--- NOUVEAU
         # --- 3. MISE A JOUR DU HUD ---
         self.hud.update()
 

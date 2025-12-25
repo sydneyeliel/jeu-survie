@@ -16,10 +16,7 @@ class Player(pygame.sprite.Sprite):
         self.sprite_height = 32
 
         # Directions (8 directions)
-        self.directions = [
-            "down", "left", "right", "up",
-            "down_right", "down_left", "up_right", "up_left"
-        ]
+        self.directions = ["down", "left", "right", "up"]
 
         # Découpage des frames
         self.frames = {}
@@ -66,13 +63,23 @@ class Player(pygame.sprite.Sprite):
         if movement.length() != 0:
             movement = movement.normalize() * self.speed * dt
 
-        old_position = self.position.copy()
-        self.position += movement
-        self.rect.center = (int(self.position.x), int(self.position.y))
-
+        # 1. AXE X (Horizontal)
+        old_x = self.position.x
+        self.position.x += movement.x
+        self.rect.centerx = int(self.position.x) # On met à jour le rect pour tester
+        
         if collision_manager and collision_manager.check_collision(self.rect):
-            self.position = old_position
-            self.rect.center = (int(self.position.x), int(self.position.y))
+            self.position.x = old_x         # Collision ? On annule X seulement !
+            self.rect.centerx = int(self.position.x)
+
+        # 2. AXE Y (Vertical)
+        old_y = self.position.y
+        self.position.y += movement.y
+        self.rect.centery = int(self.position.y) # On met à jour le rect pour tester
+        
+        if collision_manager and collision_manager.check_collision(self.rect):
+            self.position.y = old_y         # Collision ? On annule Y seulement !
+            self.rect.centery = int(self.position.y)
 
         self.direction = self.get_direction_from_vector(movement)
 
@@ -91,20 +98,16 @@ class Player(pygame.sprite.Sprite):
         y = movement.y
         if x == 0 and y == 0:
             return self.direction
-        if x > 0 and y > 0:
-            return "down_right"
-        elif x < 0 and y > 0:
-            return "down_left"
-        elif x > 0 and y < 0:
-            return "up_right"
-        elif x < 0 and y < 0:
-            return "up_left"
-        if x > 0:
-            return "right"
-        elif x < 0:
-            return "left"
-        elif y > 0:
-            return "down"
-        elif y < 0:
-            return "up"
-        return self.direction
+
+        # Astuce : On regarde quelle valeur est la plus grande (X ou Y)
+        # pour savoir si le joueur regarde plutôt vers le côté ou vers le haut/bas
+        if abs(x) > abs(y):
+            if x > 0:
+                return "right"
+            else:
+                return "left"
+        else:
+            if y > 0:
+                return "down"
+            else:
+                return "up"
