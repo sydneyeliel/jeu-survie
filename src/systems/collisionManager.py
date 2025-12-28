@@ -5,13 +5,11 @@ class CollisionManager:
     """Gère les collisions du joueur :
        - Polygone 'map' (limite de la carte)
        - Rectangles de collision (arbres, rochers, etc.)
-       - Feux de camp (camp_fire)
     """
 
     def __init__(self, tmx_data):
         self.map_polygon = None
-        self.collision_rects = []  # Objets génériques
-        self.fire_rects = []       # Feux de camp
+        self.collision_rects = []
         self.load_collision_data(tmx_data)
 
     # ============================================================
@@ -22,7 +20,6 @@ class CollisionManager:
         """Charge :
            - le polygone de boundary 'map'
            - les rectangles de collision (tree_rect / collision_object)
-           - les feux de camp (fire_rect / collision_object dans layer 'camp_fire')
         """
 
         for layer in tmx_data.visible_layers:
@@ -39,13 +36,7 @@ class CollisionManager:
                         rect = pygame.Rect(obj.x, obj.y, obj.width, obj.height)
                         self.collision_rects.append(rect)
 
-                    # ---------- COLLISION FEUX DE CAMP ----------
-                    if layer.name == "camp_fire" and (obj.name == "fire_rect" or obj.type == "collision_object"):
-                        rect = pygame.Rect(obj.x, obj.y, obj.width, obj.height)
-                        self.fire_rects.append(rect)
-
         print(f"✓ {len(self.collision_rects)} objets de collision chargés")
-        print(f"✓ {len(self.fire_rects)} feux de camp chargés")
 
     # ============================================================
     # DÉTECTION DE COLLISION
@@ -54,7 +45,7 @@ class CollisionManager:
     def check_collision(self, rect):
         """Retourne True si le joueur :
            - sort du polygone 'map'
-           - touche un obstacle rectangle (objet ou feu de camp)
+           - touche un obstacle rectangle
         """
 
         # ---------- COLLISION BOUNDARY POLYGONE ----------
@@ -75,18 +66,6 @@ class CollisionManager:
             if rect.colliderect(r):
                 return True
 
-        # ---------- COLLISION AVEC LES FEUX DE CAMP ----------
-        for r in self.fire_rects:
-            if rect.colliderect(r):
-                return True
-
-        return False
-
-    def check_fire_collision(self, rect):
-        """Retourne True si le joueur touche un feu de camp"""
-        for r in self.fire_rects:
-            if rect.colliderect(r):
-                return True
         return False
 
     # ============================================================
