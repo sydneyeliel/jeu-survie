@@ -6,15 +6,18 @@ from systems.collisionManager import CollisionManager
 from enemy import Enemy
 from hud import HUD
 from fishing import FishingSystem
+from hud import HUD
+from campfire import Campfire  # Import de notre feu de camp
 
 class Game:
     def __init__(self):
+        pygame.init()
         self.screen = pygame.display.set_mode((1280, 720))
         pygame.display.set_caption("Island Survival - MVP")
         self.clock = pygame.time.Clock()
         self.running = True
-        
-        # Monde & Joueur
+
+        # --- Monde & joueur ---
         self.world = World()
         self.player = Player(1600, 1600)
         self.world.add_player(self.player)
@@ -83,10 +86,17 @@ class Game:
             print(f"   ✓ Zone de test créée à (1500, 1500) - 300x300px")
             print()
 
+        # --- HUD ---
+        self.hud = HUD(self.player.stats)
+
+        # --- Feu de camp ---
+        # On lui passe le joueur pour accéder à l'inventaire
+        self.campfire = Campfire(600, 400, self.player)
+
     def run(self):
         """Boucle principale du jeu"""
         while self.running:
-            dt = self.get_delta_time()
+            dt = self.clock.tick(60) / 1000  # delta time en secondes
             self.handle_events()
             self.update(dt)
             self.render()
@@ -151,6 +161,8 @@ class Game:
     def render(self):
         """Affiche tous les éléments à l'écran"""
         self.world.update_camera(self.player.position.x, self.player.position.y)
+
+        # --- Rendu de la carte et des sprites ---
         self.world.render(self.screen)
         
         # DEBUG : Dessiner les zones de pêche si activé (touche D)
