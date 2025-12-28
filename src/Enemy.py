@@ -22,7 +22,7 @@ class Enemy(pygame.sprite.Sprite):
         # 1. Calcul du vecteur vers le joueur
         direction_vector = player.position - self.position
         distance = direction_vector.length()
-        print(distance)
+        # print(distance)
         # Si le joueur est trop loin, le loup ne bouge pas (pour l'instant)
         if distance > self.detection_radius:
             return

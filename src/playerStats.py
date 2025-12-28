@@ -13,6 +13,7 @@ class PlayerStats:
         self.inventory = {
             "wood": 0,      # Nombre de bois
             "fish": 0,      # Nombre de poissons
+            "seed" : 0,      # Nombre de graines
             "tool": None    # Nom de l'outil (ex: "Hache") ou None
         }
 
@@ -50,6 +51,23 @@ class PlayerStats:
     def add_wood(self, amount=1):
         self.inventory["wood"] += amount
 
+    def use_wood(self, amount=1):
+        if self.inventory["wood"] >= amount:
+            self.inventory["wood"] -= amount
+            return True
+        return False
+    
+    def use_seed(self, amount=1):
+        if self.inventory["seed"] >= amount:
+            self.inventory["seed"] -= amount
+            return True
+        return False
+    
+    
+
+    def add_seed(self, amount=1):
+        self.inventory["seed"] += amount
+
     def add_fish(self, amount=1):
         self.inventory["fish"] += amount
 
@@ -65,3 +83,4 @@ class PlayerStats:
             print("Miam ! Poisson mangé.")
             return True
         return False
+    
