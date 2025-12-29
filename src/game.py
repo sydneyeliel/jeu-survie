@@ -2,7 +2,7 @@ import pygame
 from world import World
 from player import Player
 from systems.collisionManager import CollisionManager
-from enemy import Enemy  # <--- 1. NOUVEAU : On importe la classe Enemy
+from Enemy import Enemy  # <--- 1. NOUVEAU : On importe la classe Enemy
 # --- 1. IMPORT DU HUD ---
 from hud import HUD
 
@@ -20,7 +20,12 @@ class Game:
         self.collision_manager = CollisionManager(self.world.tmx_data)
         # --- 2. CRÉATION DE L'ENNEMI ---
         # On le place un peu à côté du joueur (1600, 1600) pour le voir direct
-        self.enemy = Enemy(1700, 1700) # <--- NOUVEAU
+        self.enemy = Enemy(
+    1700,
+    1700,
+    "assets/tilesets/porcupine.png"   # ← chemin vers spritesheet
+)
+ # <--- NOUVEAU
         # Ajout au monde (grâce à la nouvelle fonction)
         self.world.add_enemy(self.enemy)
         # --- 2. INITIALISATION DU HUD ---

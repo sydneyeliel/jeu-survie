@@ -1,72 +1,192 @@
 import pygame
+import math
+import random
+
 
 class Enemy(pygame.sprite.Sprite):
-    def __init__(self, x, y):
+    def __init__(self, x, y, spritesheet_path):
         super().__init__()
 
-        self.speed = 120
-        self.detection_radius = 200
-        self.attack_range = 32
-        self.attack_cooldown = 1.0
-        self.attack_timer = 0
+        # STATS
+        self.speed = 80
+        self.max_hp = 50
+        self.hp = self.max_hp
 
+        # PÉRIMÈTRE
+        self.detection_radius = 180     # distance pour suivre le joueur
+        self.home_position = pygame.Vector2(x, y)  # centre du périmètre
+        self.wander_radius = 120        # zone d’errance
+
+        # POSITION LOGIQUE
         self.position = pygame.Vector2(x, y)
 
-        self.image = pygame.Surface((32, 32))
-        self.image.fill((200, 0, 0))  # rouge
-        self.rect = self.image.get_rect(center=self.position)
+        # HITBOX
+        self.hitbox = pygame.Rect(0, 0, 20, 14)
+        self.hitbox.center = self.position
 
-    def update(self, dt, player, collision_manager): # <--- Ajout de collision_manager
-        self.attack_timer += dt
+        
+        # OFFSET VISUEL
+        
+        self.sprite_offset = pygame.Vector2(0, -10)
 
-        # 1. Calcul du vecteur vers le joueur
-        direction_vector = player.position - self.position
-        distance = direction_vector.length()
-        print(distance)
-        # Si le joueur est trop loin, le loup ne bouge pas (pour l'instant)
-        if distance > self.detection_radius:
+        # SPRITESHEET
+        self.sheet = pygame.image.load(spritesheet_path).convert_alpha()
+
+        self.FRAME_SIZE = 32
+        self.COLUMNS = 3
+        self.ROWS = 4
+
+        self.animations = self.load_animations()
+
+        # ANIMATION / ÉTAT
+        self.direction = "down"
+        self.state = "idle"  # idle / walk
+
+        self.frame_index = 0
+        self.anim_timer = 0
+        self.anim_speed = 0.15
+
+        # WANDER
+        self.wander_target = None
+        self.wander_timer = 0
+        self.wander_delay = 2.0  # secondes avant nouveau point
+
+        # IMAGE INITIALE
+        self.image = self.animations[self.direction][0]
+        self.rect = self.image.get_rect(
+            midbottom=self.hitbox.midbottom + self.sprite_offset
+        )
+
+    # SPRITESHEET  FRAMES
+    def load_animations(self):
+        animations = {"down": [], "left": [], "right": [], "up": []}
+        directions = ["down", "left", "right", "up"]
+
+        for row, direction in enumerate(directions):
+            for col in range(self.COLUMNS):
+                frame = self.sheet.subsurface(
+                    pygame.Rect(
+                        col * self.FRAME_SIZE,
+                        row * self.FRAME_SIZE,
+                        self.FRAME_SIZE,
+                        self.FRAME_SIZE
+                    )
+                )
+                animations[direction].append(frame)
+
+        return animations
+
+    # UPDATE
+    def update(self, dt, player, collision_manager):
+        player_pos = player.position
+        distance_to_player = self.position.distance_to(player_pos)
+
+        # LOGIQUE IA
+        if distance_to_player <= self.detection_radius:
+            # Le joueur est dans le périmètre → poursuite
+            direction_vec = player_pos - self.position
+            self.state = "walk"
+            self.update_direction(direction_vec)
+            self.move(direction_vec, dt, collision_manager)
+
+        else:
+            # Le joueur est sorti → errance
+            self.wander(dt, collision_manager)
+
+        # ANIMATION
+        self.update_animation(dt)
+
+        self.image = self.animations[self.direction][self.frame_index]
+        self.rect = self.image.get_rect(
+            midbottom=self.hitbox.midbottom + self.sprite_offset
+        )
+
+    # ERRANCE (WANDER)
+    def wander(self, dt, collision_manager):
+        self.wander_timer += dt
+
+        # Choisir une nouvelle destination
+        if self.wander_target is None or self.wander_timer >= self.wander_delay:
+            angle = random.uniform(0, math.pi * 2)
+            radius = random.uniform(20, self.wander_radius)
+
+            self.wander_target = self.home_position + pygame.Vector2(
+                math.cos(angle) * radius,
+                math.sin(angle) * radius
+            )
+            self.wander_timer = 0
+
+        direction_vec = self.wander_target - self.position
+        if direction_vec.length() < 4:
+            self.state = "idle"
             return
 
-        # Si le loup est collé au joueur, il arrête de bouger (évite la vibration)
-        if distance < 1:
+        self.state = "walk"
+        self.update_direction(direction_vec)
+        self.move(direction_vec, dt, collision_manager)
+
+    # DIRECTION VISUELLE
+    def update_direction(self, direction_vec):
+        if abs(direction_vec.x) > abs(direction_vec.y):
+            self.direction = "right" if direction_vec.x > 0 else "left"
+        else:
+            self.direction = "down" if direction_vec.y > 0 else "up"
+
+    # ANIMATION
+    def update_animation(self, dt):
+        if self.state == "walk":
+            self.anim_timer += dt
+            if self.anim_timer >= self.anim_speed:
+                self.anim_timer = 0
+                self.frame_index = (self.frame_index + 1) % self.COLUMNS
+        else:
+            self.frame_index = 0
+
+    # DÉPLACEMENT + COLLISION
+    def move(self, direction_vec, dt, collision_manager):
+        if direction_vec.length() == 0:
             return
 
-        # 2. Préparation du mouvement
-        if distance > 0:
-            # On normalise pour avoir une direction pure (longueur 1)
-            direction_vector = direction_vector.normalize()
-            
-            # On calcule la vitesse de déplacement pour cette frame
-            velocity = direction_vector * self.speed * dt
+        direction = direction_vec.normalize()
+        velocity = direction * self.speed * dt
 
-            # 3. APPLICATION DU MOUVEMENT + COLLISIONS (La physique !)
-            
-            # --- AXE X ---
-            old_x = self.position.x          # 1. On sauvegarde
-            self.position.x += velocity.x    # 2. On avance
-            self.rect.centerx = self.position.x # 3. On met à jour le rect
-            
-            # 4. On vérifie la collision
-            if collision_manager.check_collision(self.rect):
-                self.position.x = old_x      # Oups, collision ! On annule.
-                self.rect.centerx = old_x
+        self.hitbox.x += velocity.x
+        if collision_manager.check_collision(self.hitbox):
+            self.hitbox.x -= velocity.x
 
-            # --- AXE Y ---
-            old_y = self.position.y          # 1. On sauvegarde
-            self.position.y += velocity.y    # 2. On avance
-            self.rect.centery = self.position.y # 3. On met à jour le rect
-            
-            # 4. On vérifie la collision
-            if collision_manager.check_collision(self.rect):
-                self.position.y = old_y      # Oups, collision ! On annule.
-                self.rect.centery = old_y
+        self.hitbox.y += velocity.y
+        if collision_manager.check_collision(self.hitbox):
+            self.hitbox.y -= velocity.y
 
-            # 5. Attaque (On verra ça juste après, mais je laisse ton code)
-            if distance <= self.attack_range:
-                self.try_attack(player)
+        self.position = pygame.Vector2(self.hitbox.center)
 
-    def try_attack(self, player):
-        if self.attack_timer >= self.attack_cooldown:
-            print("⚔️ Ennemi attaque le joueur")
-            player.stats.take_damage(10)
-            self.attack_timer = 0
+    # BARRE DE VIE 
+    def draw_health_bar(self, surface):
+        bar_width = 26
+        bar_height = 4
+
+        health_ratio = self.hp / self.max_hp
+        fill_width = int(bar_width * health_ratio)
+
+        bar_x = self.rect.centerx - bar_width // 2
+        bar_y = self.rect.top - 8
+
+        # Fond (rouge foncé)
+        pygame.draw.rect(
+            surface,
+            (120, 0, 0),
+            (bar_x, bar_y, bar_width, bar_height)
+        )
+
+        # Vie 
+        pygame.draw.rect(
+            surface,
+            (0, 200, 0),
+            (bar_x, bar_y, fill_width, bar_height)
+        )
+
+    # DÉGÂTS
+    def take_damage(self, amount):
+        self.hp -= amount
+        if self.hp < 0:
+            self.hp = 0
