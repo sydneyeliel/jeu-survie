@@ -3,7 +3,7 @@ import pytmx
 from world import World
 from player import Player
 from systems.collisionManager import CollisionManager
-from enemy import Enemy
+from Enemy import Enemy
 from hud import HUD
 from fishing import FishingSystem
 from hud import HUD
