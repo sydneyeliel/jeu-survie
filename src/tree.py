@@ -1,41 +1,39 @@
 import pygame
 import os
+from animationSystem import AnimationSystem
 
 class Tree(pygame.sprite.Sprite):
-    frames = []
-
-    @classmethod
-    def load_frames(cls):
-        if cls.frames:
-            return  # déjà chargé
-
-        base = os.path.dirname(os.path.dirname(__file__))
-        path = os.path.join(base, "assets", "tilesets", "tree1.png")
-        sheet = pygame.image.load(path).convert_alpha()
-
-        frame_width = 128   # largeur d'une frame dans ton PNG
-        frame_height = 128  # hauteur d'une frame dans ton PNG
-        desired_height = 128  # hauteur finale sur la map
-        scale_factor = desired_height / frame_height
-        scaled_width = int(frame_width * scale_factor)
-        scaled_height = desired_height
-
-        for i in range(8):
-            frame = sheet.subsurface(pygame.Rect(i*frame_width, 0, frame_width, frame_height))
-            frame = pygame.transform.scale(frame, (scaled_width, scaled_height))
-            cls.frames.append(frame)
-    
     def __init__(self, x, y):
         super().__init__()
-        self.load_frames()
-        self.frames_index = 0
-        self.image = self.frames[self.frames_index]
-        self.rect = self.image.get_rect(midbottom=(x, y))
-        self.animation_timer = 0
         
-        # 🔥 NOUVEAU : Hitbox du tronc (plus petite)
-        # Ajuste width/height selon la taille réelle de ton tronc
-        self.trunk_width = 25  # À ajuster selon ton sprite
+        # 🔥 Configuration de l'animation
+        base = os.path.dirname(os.path.dirname(__file__))
+        spritesheet_path = os.path.join(base, "assets", "tilesets", "tree1.png")
+        
+        # Configuration des 8 frames (128x128 chacune, sur une ligne)
+        frame_config = {
+            "idle": [
+                (i * 128, 0, 128, 128)  # (x, y, width, height) pour chaque frame
+                for i in range(8)
+            ]
+        }
+        
+        # Créer le système d'animation
+        self.animation = AnimationSystem(
+            spritesheet_path,
+            frame_config,
+            animation_speed=0.2
+        )
+        
+        # Lancer l'animation
+        self.animation.play("idle")
+        
+        # Image et rect
+        self.image = self.animation.get_current_frame()
+        self.rect = self.image.get_rect(midbottom=(x, y))
+        
+        # 🔥 Hitbox du tronc (collision plus précise)
+        self.trunk_width = 25
         self.trunk_height = 25
         self.trunk_rect = pygame.Rect(
             self.rect.centerx - self.trunk_width // 2,
@@ -45,18 +43,14 @@ class Tree(pygame.sprite.Sprite):
         )
     
     def update(self, dt):
-        # Animation
-        self.animation_timer += dt
-        if self.animation_timer >= 0.2:
-            self.frames_index = (self.frames_index + 1) % len(self.frames)
-            self.image = self.frames[self.frames_index]
-            self.animation_timer = 0
-            
-            # 🔥 Garde la hitbox synchronisée si l'arbre bouge
-
-            self.trunk_rect = pygame.Rect(
-                self.rect.centerx - self.trunk_width // 2,
-                self.rect.bottom - self.trunk_height,
-                self.trunk_width,
-                self.trunk_height
-                )
+        # 🔥 Met à jour l'animation
+        self.animation.update(dt)
+        self.image = self.animation.get_current_frame()
+        
+        # 🔥 Garde la hitbox synchronisée
+        self.trunk_rect = pygame.Rect(
+            self.rect.centerx - self.trunk_width // 2,
+            self.rect.bottom - self.trunk_height,
+            self.trunk_width,
+            self.trunk_height
+        )
