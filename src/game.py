@@ -86,6 +86,13 @@ class Game:
                 if event.key == pygame.K_d:
                     if hasattr(self.fishing, 'debug_mode'):
                         self.fishing.debug_mode = not self.fishing.debug_mode
+                                # Ajouter bois au feu avec Y
+                if event.key == pygame.K_y:
+                    self.world.add_wood_to_campfire(self.player)
+                
+                # Ajouter poisson au feu avec V
+                if event.key == pygame.K_v:
+                    self.world.add_fish_to_campfire(self.player)
 
 
             if event.type == pygame.KEYUP:
@@ -108,7 +115,10 @@ class Game:
 
         # Interface coupe d'arbres (en haut à gauche)
         self.tree_cutting.draw(self.screen)
-        
+        # Interface feu de camp (en dessous)
+        nearby_campfire = self.world.get_nearby_campfire(self.player)
+        if nearby_campfire:
+            nearby_campfire.draw_ui(self.screen, is_nearby=True)
         # Debug pêche
         if hasattr(self.fishing, 'debug_mode') and self.fishing.debug_mode:
             if hasattr(self.fishing, 'draw_debug'):
