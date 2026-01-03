@@ -1,56 +1,89 @@
 import pygame
-from playerStats import PlayerStats  
+from playerStats import PlayerStats
+from animationSystem import AnimationSystem
+
+
+# ==================== CONFIG ANIMATIONS ====================
+# Ton spritesheet player : 3 colonnes × 4 lignes (3 frames par direction)
+# Ligne 0 = down, Ligne 1 = left, Ligne 2 = right, Ligne 3 = up
+
+SPRITE_WIDTH = 32
+SPRITE_HEIGHT = 32
+
+frame_config = {
+    # Ligne 0 (down) : y=0, x varie
+    "walk_down": [
+        (0, 0, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (32, 0, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (64, 0, SPRITE_WIDTH, SPRITE_HEIGHT)
+    ],
+    
+    # Ligne 1 (left) : y=32, x varie
+    "walk_left": [
+        (0, 32, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (32, 32, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (64, 32, SPRITE_WIDTH, SPRITE_HEIGHT)
+    ],
+    
+    # Ligne 2 (right) : y=64, x varie
+    "walk_right": [
+        (0, 64, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (32, 64, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (64, 64, SPRITE_WIDTH, SPRITE_HEIGHT)
+    ],
+    
+    # Ligne 3 (up) : y=96, x varie
+    "walk_up": [
+        (0, 96, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (32, 96, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (64, 96, SPRITE_WIDTH, SPRITE_HEIGHT)
+    ],
+}
+
 
 class Player(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
 
+        # STATS DE DÉPLACEMENT
         self.speed = 200
         self.position = pygame.Vector2(x, y)
 
-        # --- SPRITESHEET ---
-        self.spritesheet = pygame.image.load("assets/tilesets/player.png").convert_alpha()
+        # ANIMATION SYSTEM
+        try:
+            self.animation = AnimationSystem("assets/tilesets/player.png", frame_config, animation_speed=0.15)
+            print("✅ AnimationSystem Player chargé")
+        except Exception as e:
+            print(f"❌ ERREUR AnimationSystem Player : {e}")
+            self.animation = None
+            self.image = pygame.Surface((32, 32))
+            self.image.fill((0, 255, 0))  # Vert = fallback
 
-        # Dimensions d'un sprite
-        self.sprite_width = 32
-        self.sprite_height = 32
-
-        # Directions (8 directions)
-        self.directions = ["down", "left", "right", "up"]
-
-        # Découpage des frames
-        self.frames = {}
-        for row, direction in enumerate(self.directions):
-            self.frames[direction] = []
-            for col in range(3):
-                frame = self.spritesheet.subsurface(
-                    (col*self.sprite_width, row*self.sprite_height, self.sprite_width, self.sprite_height)
-                )
-                self.frames[direction].append(frame)
-
-        # Direction et frame initiale
+        # DIRECTION & ÉTAT
         self.direction = "down"
-        self.current_frame = 0
-        self.image = self.frames[self.direction][self.current_frame]
-        self.rect = self.image.get_rect()
-        self.rect.center = (int(self.position.x), int(self.position.y))
+        self.is_moving = False
 
-        # Inputs
+        # INPUTS (touches pressées)
         self.left_pressed = False
         self.right_pressed = False
         self.up_pressed = False
         self.down_pressed = False
 
-        # Timer animation
-        self.anim_timer = 0
-        self.anim_speed = 0.15
+        # IMAGE & RECT
+        if self.animation:
+            self.image = self.animation.get_current_frame()
+        
+        self.rect = self.image.get_rect()
+        self.rect.center = (int(self.position.x), int(self.position.y))
 
-        # --- NOUVEL ATTRIBUT stats ---
-        self.stats = PlayerStats()  # <-- IMPORTANT, permet au HUD et aux événements de fonctionner
+        # STATS DU JOUEUR (santé, énergie, inventaire)
+        self.stats = PlayerStats()
 
+    # ==================== UPDATE PRINCIPAL ====================
     def update(self, dt, collision_manager=None):
-        # --- CALCUL DU MOUVEMENT ---
+        # Calcul du vecteur de mouvement
         movement = pygame.Vector2(0, 0)
+        
         if self.left_pressed:
             movement.x -= 1
         if self.right_pressed:
@@ -60,54 +93,76 @@ class Player(pygame.sprite.Sprite):
         if self.down_pressed:
             movement.y += 1
 
+        # Normalisation + vitesse
         if movement.length() != 0:
             movement = movement.normalize() * self.speed * dt
+            self.is_moving = True
+        else:
+            self.is_moving = False
 
-        # 1. AXE X (Horizontal)
-        old_x = self.position.x
-        self.position.x += movement.x
-        self.rect.centerx = int(self.position.x) # On met à jour le rect pour tester
-        
-        if collision_manager and collision_manager.check_collision(self.rect):
-            self.position.x = old_x         # Collision ? On annule X seulement !
-            self.rect.centerx = int(self.position.x)
-
-        # 2. AXE Y (Vertical)
-        old_y = self.position.y
-        self.position.y += movement.y
-        self.rect.centery = int(self.position.y) # On met à jour le rect pour tester
-        
-        if collision_manager and collision_manager.check_collision(self.rect):
-            self.position.y = old_y         # Collision ? On annule Y seulement !
-            self.rect.centery = int(self.position.y)
-
+        # Déterminer la direction visuelle
         self.direction = self.get_direction_from_vector(movement)
 
-        if movement.length() != 0:
-            self.anim_timer += dt
-            if self.anim_timer >= self.anim_speed:
-                self.anim_timer = 0
-                self.current_frame = (self.current_frame + 1) % 3
+        # Déplacement avec collision
+        self._move_with_collision(movement, collision_manager)
+
+        # Animation
+        self.update_animation(dt)
+
+    # ==================== DÉPLACEMENT + COLLISION ====================
+    def _move_with_collision(self, movement, collision_manager):
+        """Déplacement avec séparation des axes X et Y"""
+        
+        # AXE X (horizontal)
+        old_x = self.position.x
+        self.position.x += movement.x
+        self.rect.centerx = int(self.position.x)
+        
+        if collision_manager and collision_manager.check_collision(self.rect):
+            self.position.x = old_x  # Collision → annuler X
+            self.rect.centerx = int(self.position.x)
+
+        # AXE Y (vertical)
+        old_y = self.position.y
+        self.position.y += movement.y
+        self.rect.centery = int(self.position.y)
+        
+        if collision_manager and collision_manager.check_collision(self.rect):
+            self.position.y = old_y  # Collision → annuler Y
+            self.rect.centery = int(self.position.y)
+
+    # ==================== ANIMATION ====================
+    def update_animation(self, dt):
+        """Gère l'animation selon l'état du joueur"""
+        if not self.animation:
+            return
+        
+        anim_name = f"walk_{self.direction}"
+        
+        # Animer UNIQUEMENT si le joueur bouge
+        if self.is_moving:
+            self.animation.play(anim_name)
+            self.animation.update(dt)  # Avance les frames
         else:
-            self.current_frame = 0
+            # Idle : garde la première frame de la direction actuelle
+            self.animation.play(anim_name)
+            self.animation.current_frame = 0  # Force la frame 0 (idle)
+        
+        # Récupérer l'image
+        self.image = self.animation.get_current_frame()
+        self.rect = self.image.get_rect(center=self.rect.center)
 
-        self.image = self.frames[self.direction][self.current_frame]
-
+    # ==================== DIRECTION ====================
     def get_direction_from_vector(self, movement):
+        """Détermine la direction (up/down/left/right) selon le vecteur de mouvement"""
         x = movement.x
         y = movement.y
+        
         if x == 0 and y == 0:
-            return self.direction
+            return self.direction  # Pas de mouvement → garde la direction actuelle
 
-        # Astuce : On regarde quelle valeur est la plus grande (X ou Y)
-        # pour savoir si le joueur regarde plutôt vers le côté ou vers le haut/bas
+        # Priorité à l'axe le plus fort
         if abs(x) > abs(y):
-            if x > 0:
-                return "right"
-            else:
-                return "left"
+            return "right" if x > 0 else "left"
         else:
-            if y > 0:
-                return "down"
-            else:
-                return "up"
+            return "down" if y > 0 else "up"

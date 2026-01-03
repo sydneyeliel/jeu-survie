@@ -4,12 +4,45 @@ import random
 from animationSystem import AnimationSystem
 
 
-# CONFIG ANIMATIONS (adapte la taille si ce n’est pas 32×32)
+# ============================
+#  CONFIG ANIMATIONS ENNEMI
+# ============================
+
+SPRITE_WIDTH = 32
+SPRITE_HEIGHT = 32
+
 frame_config = {
-    "walk_right": [(0, 0, 32, 32), (0, 32, 32, 32), (0, 64, 32, 32), (0, 96, 32, 32)],
-    "walk_down":  [(32, 0, 32, 32), (32, 32, 32, 32), (32, 64, 32, 32), (32, 96, 32, 32)],
-    "walk_up":    [(64, 0, 32, 32), (64, 32, 32, 32), (64, 64, 32, 32), (64, 96, 32, 32)],
-    "walk_left":  [(96, 0, 32, 32), (96, 32, 32, 32), (96, 64, 32, 32), (96, 96, 32, 32)],
+    # Colonne 0 = right
+    "walk_right": [
+        (0,   0, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (0,  32, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (0,  64, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (0,  96, SPRITE_WIDTH, SPRITE_HEIGHT),
+    ],
+
+    # Colonne 1 = down
+    "walk_down": [
+        (32,   0, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (32,  32, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (32,  64, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (32,  96, SPRITE_WIDTH, SPRITE_HEIGHT),
+    ],
+
+    # Colonne 2 = up
+    "walk_up": [
+        (64,   0, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (64,  32, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (64,  64, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (64,  96, SPRITE_WIDTH, SPRITE_HEIGHT),
+    ],
+
+    # Colonne 3 = left
+    "walk_left": [
+        (96,   0, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (96,  32, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (96,  64, SPRITE_WIDTH, SPRITE_HEIGHT),
+        (96,  96, SPRITE_WIDTH, SPRITE_HEIGHT),
+    ],
 }
 
 
@@ -51,6 +84,7 @@ class Enemy(pygame.sprite.Sprite):
         self.wander_delay = 2.0
 
         # IMAGE INITIALE
+        self.animation.play("walk_down")
         self.image = self.animation.get_current_frame()
         self.rect = self.image.get_rect(
             midbottom=self.hitbox.midbottom + self.sprite_offset
