@@ -1,13 +1,11 @@
 import pygame
 import pytmx
-from fishing import FishingSystem
 from world import World
 from player import Player
-from systems.collisionManager import CollisionManager
-from Enemy import Enemy  # Import de la classe Enemy
 from hud import HUD
-from campfire import Campfire  # Import du feu de camp
-
+from fishing import FishingSystem
+from treeCutting import TreeCuttingSystem
+from Enemy import Enemy
 class Game:
     def __init__(self):
         pygame.init()
@@ -16,121 +14,115 @@ class Game:
         self.clock = pygame.time.Clock()
         self.running = True
 
-        # --- Monde & joueur ---
         self.world = World()
         self.player = Player(1600, 1600)
         self.world.add_player(self.player)
-        self.collision_manager = CollisionManager(self.world.tmx_data)
 
-        # --- Ennemi ---
-        # Placement proche du joueur pour le voir immédiatement
-        self.enemy = Enemy(1700, 1700, "assets/tilesets/porcupine.png")
+        self.hud = HUD(self.player.stats)
+        # 🔥 NOUVEAU : Système de plantation
+        #self.sapling_system = SaplingSystem(self.player, self.world)
+        # Système de pêche
+        self.fishing = FishingSystem(self.player)
+        self.load_fishing_zones()
+        
+        # Système de coupe d'arbres
+        self.tree_cutting = TreeCuttingSystem(self.player)
+
+                # --- 2. CRÉATION DE L'ENNEMI ---
+        # On le place un peu à côté du joueur (1600, 1600) pour le voir direct
+        self.enemy = Enemy(
+            1700,
+            1700,
+            "assets/tilesets/porcupine.png"   # ← chemin vers spritesheet
+        )
+                # Ajout au monde (grâce à la nouvelle fonction)
         self.world.add_enemy(self.enemy)
 
-        # --- HUD ---
-        self.hud = HUD(self.player.stats)
-
-        # --- Système de pêche ---
-        self.fishing = FishingSystem(self.player)
-        # Chargement automatique des zones de pêche depuis Tiled
-        self.load_fishing_zones()
-
-        # --- Feu de camp ---
-        self.campfire = Campfire(600, 400, self.player)
 
     def load_fishing_zones(self):
-        """Charge les zones de pêche depuis l'objet 'map' dans Tiled"""
         print("🔍 Chargement des zones de pêche...")
-        print("=" * 60)
         zones_found = 0
-
+        
         for layer in self.world.tmx_data.visible_layers:
             if isinstance(layer, pytmx.TiledObjectGroup):
                 for obj in layer:
                     if (obj.name == "map" or obj.type == "map") and hasattr(obj, "points"):
-                        print(f"  ✓ Objet 'map' trouvé : {len(obj.points)} points")
-                        for i, p in enumerate(obj.points):
+                        for p in obj.points:
                             x, y = p
-                            # Créer un rectangle de détection (30px de rayon)
                             fishing_rect = pygame.Rect(x - 30, y - 30, 60, 60)
                             self.fishing.add_water_zone(fishing_rect)
                             zones_found += 1
-                            if i < 5:  # debug
-                                print(f"    Point {i}: ({x:6.1f}, {y:6.1f}) → Zone {fishing_rect}")
-                        break  # On s'arrête après avoir trouvé le polygone "map"
-
-        print("=" * 60)
+        
         print(f"✓ {zones_found} zones de pêche chargées")
-        if zones_found == 0:
-            print("⚠️  ATTENTION : Aucune zone 'map' trouvée dans Tiled.")
-            print("   Création d'une zone de test...")
-            test_zone = pygame.Rect(1500, 1500, 300, 300)
-            self.fishing.add_water_zone(test_zone)
-            print(f"   ✓ Zone de test créée à (1500, 1500) - 300x300px")
-        print()
 
     def run(self):
-        """Boucle principale du jeu"""
         while self.running:
-            dt = self.clock.tick(60) / 1000  # Delta time en secondes
+            dt = self.clock.tick(60) / 1000
             self.handle_events()
             self.update(dt)
             self.render()
 
     def handle_events(self):
-        """Gestion des événements (clavier, souris, fermeture)"""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
 
-            # Input pour le système de pêche
+            # Input pêche
             self.fishing.handle_input(event)
+            
+            # Input coupe d'arbres
+            cut_result = self.tree_cutting.handle_input(event)
+            if cut_result == "cut_tree":
+                # Couper l'arbre le plus proche
+                if self.tree_cutting.nearest_tree:
+                    self.world.cut_tree(self.tree_cutting.nearest_tree)
 
-            # Inputs du joueur
-            if event.type in [pygame.KEYDOWN, pygame.KEYUP]:
-                is_pressed = event.type == pygame.KEYDOWN
-                if event.key == pygame.K_LEFT:
-                    self.player.left_pressed = is_pressed
-                if event.key == pygame.K_RIGHT:
-                    self.player.right_pressed = is_pressed
-                if event.key == pygame.K_UP:
-                    self.player.up_pressed = is_pressed
-                if event.key == pygame.K_DOWN:
-                    self.player.down_pressed = is_pressed
-
-                # Touches de debug (uniquement au KEYDOWN)
-                if is_pressed:
-                    if event.key == pygame.K_h:
-                        self.player.stats.take_damage(10)
-                    if event.key == pygame.K_j:
-                        self.player.stats.use_energy(10)
-                    if event.key == pygame.K_k:
-                        self.player.stats.add_wood(1)
-                    if event.key == pygame.K_d:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_LEFT: self.player.left_pressed = True
+                if event.key == pygame.K_RIGHT: self.player.right_pressed = True
+                if event.key == pygame.K_UP: self.player.up_pressed = True
+                if event.key == pygame.K_DOWN: self.player.down_pressed = True
+                # Debug pêche
+                if event.key == pygame.K_d:
+                    if hasattr(self.fishing, 'debug_mode'):
                         self.fishing.debug_mode = not self.fishing.debug_mode
-                        status = "ACTIVÉ" if self.fishing.debug_mode else "DÉSACTIVÉ"
-                        print(f"🐛 Mode debug {status} - Appuie sur D pour changer")
+
+
+            if event.type == pygame.KEYUP:
+                if event.key == pygame.K_LEFT: self.player.left_pressed = False
+                if event.key == pygame.K_RIGHT: self.player.right_pressed = False
+                if event.key == pygame.K_UP: self.player.up_pressed = False
+                if event.key == pygame.K_DOWN: self.player.down_pressed = False
 
     def update(self, dt):
-        """Met à jour la logique du jeu"""
-        self.player.update(dt, self.collision_manager)
-        self.enemy.update(dt, self.player, self.collision_manager)
+        self.enemy.update(dt, self.player, self.world.collision_manager)
+        self.player.update(dt, self.world.collision_manager, self.world.trees)
+        self.world.update(dt, self.player)
+        self.world.update_camera(self.player.position.x, self.player.position.y)
         self.fishing.update(dt)
+        self.tree_cutting.update(dt, self.world.trees)
         self.hud.update()
 
     def render(self):
-        """Affiche tous les éléments à l'écran"""
-        self.world.update_camera(self.player.position.x, self.player.position.y)
         self.world.render(self.screen)
 
-        # DEBUG : Dessiner les zones de pêche si activé
-        if self.fishing.debug_mode:
-            self.fishing.draw_debug(self.screen, self.world.camera_x, self.world.camera_y)
+        # Interface coupe d'arbres (en haut à gauche)
+        self.tree_cutting.draw(self.screen)
+        
+        # Debug pêche
+        if hasattr(self.fishing, 'debug_mode') and self.fishing.debug_mode:
+            if hasattr(self.fishing, 'draw_debug'):
+                self.fishing.draw_debug(self.screen, self.world.camera_x, self.world.camera_y)
 
-        # Dessiner le système de pêche (indicateur "F" ou barre)
+        # Interface pêche
         self.fishing.draw(self.screen)
-
-        # Dessiner le HUD
+        # HUD
         self.hud.draw(self.screen)
 
         pygame.display.flip()
+
+
+if __name__ == "__main__":
+    game = Game()
+    game.run()
+    pygame.quit()
