@@ -1,22 +1,22 @@
 import pygame
-# --- IMPORTS DES AUTRES FICHIERS ---
 from statBar import StatBar
 from inventoryUI import InventoryUI
 
+
 class HUD:
-    def __init__(self, player_stats):
+    def __init__(self, player_stats, ecology_manager=None):
         self.stats = player_stats
+        self.ecology_manager = ecology_manager
         
         # --- CONFIGURATION DES POSITIONS ---
         
-        # 1. Position GAUCHE (Pour les barres)
+        # Position GAUCHE (Pour les barres)
         bar_x = 30
-        bar_y = 720 - 120  # Hauteur de base pour la vie
+        bar_y = 720 - 120  # Juste 2 barres maintenant
         
-        # 2. Position DROITE (Pour l'inventaire)
-        # 1280 (largeur écran) - 250 (largeur approx de l'inventaire)
+        # Position DROITE (Pour l'inventaire)
         inv_x = 1280 - 250 
-        inv_y = 720 - 80   # Un peu plus bas pour être aligné avec le bas de l'écran
+        inv_y = 720 - 80
         
         # --- INSTANCIATION ---
         
@@ -25,25 +25,38 @@ class HUD:
             bar_x, bar_y, 100,
             empty_path="EmptyBar.png",
             fill_path="HealthFill.png",
-            icon_path="Heart.png"
+            icon_path="Heart.png",
+            show_text=False  # Pas de texte pour la vie
         )
         
-        # BARRE D'ÉNERGIE (À GAUCHE, SOUS LA VIE)
-        self.energy_bar = StatBar(
+        # BARRE D'ÉCOLOGIE (À GAUCHE, SOUS LA VIE)
+        self.ecology_bar = StatBar(
             bar_x, bar_y + 60, 100,
             empty_path="EmptyBar.png",
-            fill_path="EnergyFill.png",
-            icon_path="LightingBolt.png"
+            fill_path="EcologyFill.png",  # Même couleur que l'énergie
+            icon_path="LeafLogo.png",  # Tu peux remplacer par une icône d'arbre
+            show_text=True,  # Affiche le texte
+            text_label="ecology"  # Le label
         )
         
         # INVENTAIRE (À DROITE)
         self.inventory = InventoryUI(inv_x, inv_y)
+        
+        # Font pour le message d'écologie
+        self.font = pygame.font.SysFont("Arial", 2, bold=True)
 
     def update(self):
         self.health_bar.update(self.stats.health)
-        self.energy_bar.update(self.stats.energy)
+        
+        # Mise à jour de la barre d'écologie
+        if self.ecology_manager:
+            ecology_score = self.ecology_manager.ecology_score
+            self.ecology_bar.update(ecology_score)
+        else:
+            # Si pas d'ecology_manager, afficher 100% par défaut
+            self.ecology_bar.update(100)
 
     def draw(self, screen):
         self.health_bar.draw(screen)
-        self.energy_bar.draw(screen)
+        self.ecology_bar.draw(screen)    
         self.inventory.draw(screen, self.stats.inventory)
