@@ -6,6 +6,11 @@ from hud import HUD
 from fishing import FishingSystem
 from treeCutting import TreeCuttingSystem
 from Enemy import Enemy
+from systems.itemManager import ItemManager
+from systems.treeManager import TreeManager
+from systems.campfireManager import CampfireManager
+
+
 class Game:
     def __init__(self):
         pygame.init()
@@ -14,30 +19,34 @@ class Game:
         self.clock = pygame.time.Clock()
         self.running = True
 
+        # Monde (rendu uniquement)
         self.world = World()
+        
+        # Managers
+        self.item_manager = ItemManager(self.world)
+        self.tree_manager = TreeManager(self.world)
+        self.campfire_manager = CampfireManager()
+        
+        # Player
         self.player = Player(1600, 1600)
         self.world.add_player(self.player)
 
-        self.hud = HUD(self.player.stats)
-        # 🔥 NOUVEAU : Système de plantation
-        #self.sapling_system = SaplingSystem(self.player, self.world)
-        # Système de pêche
+        # Enemy
+        self.enemy = Enemy(1700, 1700, "assets/tilesets/porcupine.png")
+        self.world.add_enemy(self.enemy)
+        
+        # Spawn initial
+        self.tree_manager.spawn_trees_random(50)
+        self.campfire_manager.spawn_campfires(self.world)
+
+        # Systèmes
         self.fishing = FishingSystem(self.player)
         self.load_fishing_zones()
         
-        # Système de coupe d'arbres
         self.tree_cutting = TreeCuttingSystem(self.player)
 
-                # --- 2. CRÉATION DE L'ENNEMI ---
-        # On le place un peu à côté du joueur (1600, 1600) pour le voir direct
-        self.enemy = Enemy(
-            1700,
-            1700,
-            "assets/tilesets/porcupine.png"   # ← chemin vers spritesheet
-        )
-                # Ajout au monde (grâce à la nouvelle fonction)
-        self.world.add_enemy(self.enemy)
-
+        # UI
+        self.hud = HUD(self.player.stats)
 
     def load_fishing_zones(self):
         print("🔍 Chargement des zones de pêche...")
@@ -73,27 +82,28 @@ class Game:
             # Input coupe d'arbres
             cut_result = self.tree_cutting.handle_input(event)
             if cut_result == "cut_tree":
-                # Couper l'arbre le plus proche
+                # Couper l'arbre via le manager
                 if self.tree_cutting.nearest_tree:
-                    self.world.cut_tree(self.tree_cutting.nearest_tree)
+                    self.tree_manager.cut_tree(self.tree_cutting.nearest_tree, self.item_manager)
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_LEFT: self.player.left_pressed = True
                 if event.key == pygame.K_RIGHT: self.player.right_pressed = True
                 if event.key == pygame.K_UP: self.player.up_pressed = True
                 if event.key == pygame.K_DOWN: self.player.down_pressed = True
+                
                 # Debug pêche
                 if event.key == pygame.K_d:
                     if hasattr(self.fishing, 'debug_mode'):
                         self.fishing.debug_mode = not self.fishing.debug_mode
-                                # Ajouter bois au feu avec Y
+                
+                # Ajouter bois au feu avec Y
                 if event.key == pygame.K_y:
-                    self.world.add_wood_to_campfire(self.player)
+                    self.campfire_manager.add_wood_to_campfire(self.player)
                 
                 # Ajouter poisson au feu avec V
                 if event.key == pygame.K_v:
-                    self.world.add_fish_to_campfire(self.player)
-
+                    self.campfire_manager.add_fish_to_campfire(self.player)
 
             if event.type == pygame.KEYUP:
                 if event.key == pygame.K_LEFT: self.player.left_pressed = False
@@ -102,23 +112,44 @@ class Game:
                 if event.key == pygame.K_DOWN: self.player.down_pressed = False
 
     def update(self, dt):
+        # Entités
         self.enemy.update(dt, self.player, self.world.collision_manager)
-        self.player.update(dt, self.world.collision_manager, self.world.trees)
-        self.world.update(dt, self.player)
+        self.player.update(dt, self.world.collision_manager, self.tree_manager.get_trees())
+        
+        # Managers
+        self.tree_manager.update(dt)
+        self.campfire_manager.update(dt, self.item_manager)
+        
+        # Caméra et layers (AVANT de ramasser les items)
         self.world.update_camera(self.player.position.x, self.player.position.y)
+        self.world.update_sprite_layers(
+            self.player, 
+            self.tree_manager, 
+            self.campfire_manager, 
+            self.item_manager
+        )
+        
+        # Ramasser les items (après avoir mis à jour les layers)
+        self.item_manager.update_items_collision(self.player)
+        
+        # Systèmes
         self.fishing.update(dt)
-        self.tree_cutting.update(dt, self.world.trees)
+        self.tree_cutting.update(dt, self.tree_manager.get_trees())
+        
+        # UI
         self.hud.update()
 
     def render(self):
         self.world.render(self.screen)
 
-        # Interface coupe d'arbres (en haut à gauche)
+        # Interface coupe d'arbres
         self.tree_cutting.draw(self.screen)
-        # Interface feu de camp (en dessous)
-        nearby_campfire = self.world.get_nearby_campfire(self.player)
+        
+        # Interface feu de camp
+        nearby_campfire = self.campfire_manager.get_nearby_campfire(self.player)
         if nearby_campfire:
             nearby_campfire.draw_ui(self.screen, is_nearby=True)
+        
         # Debug pêche
         if hasattr(self.fishing, 'debug_mode') and self.fishing.debug_mode:
             if hasattr(self.fishing, 'draw_debug'):
@@ -126,6 +157,7 @@ class Game:
 
         # Interface pêche
         self.fishing.draw(self.screen)
+        
         # HUD
         self.hud.draw(self.screen)
 
