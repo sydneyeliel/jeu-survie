@@ -174,7 +174,7 @@ class Game:
         self.fishing.draw(self.screen)
         
         # Barres de progression des graines
-        self.seed_manager.draw_progress_bars(self.screen, self.world.camera_x, self.world.camera_y)
+        self.seed_manager.draw_progress_bars(self.screen)
         
         # HUD
         self.hud.draw(self.screen)

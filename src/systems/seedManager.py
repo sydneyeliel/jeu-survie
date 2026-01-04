@@ -105,23 +105,29 @@ class SeedManager:
         """Retourne le groupe de graines pour le rendering/layers"""
         return self.seeds
     
-    def draw_progress_bars(self, screen, camera_x, camera_y):
-        """Dessine les barres de progression au-dessus des graines"""
+    def draw_progress_bars(self, screen):
+
+
+    
+        # Récupérer le rect de la caméra pyscroll
+        camera_rect = self.world.map_layer.view_rect
+
         for seed in self.seeds:
-            screen_x = seed.world_x - camera_x + (screen.get_width() // 2)
-            screen_y = seed.world_y - camera_y + (screen.get_height() // 2)
-            
+            # Position à l'écran = position monde - offset caméra + demi-écran
+            screen_x = seed.world_x - camera_rect.x
+            screen_y = seed.world_y - camera_rect.y
+        
             # Barre de progression
             bar_width = 60
             bar_height = 8
             bar_x = screen_x - bar_width // 2
             bar_y = screen_y - 40
-            
+        
             # Fond
             bg_rect = pygame.Rect(bar_x, bar_y, bar_width, bar_height)
             pygame.draw.rect(screen, (50, 50, 50), bg_rect, border_radius=3)
             pygame.draw.rect(screen, (255, 255, 255), bg_rect, 1)
-            
+        
             # Remplissage vert
             progress = seed.get_progress() / 100
             fill_width = progress * bar_width
