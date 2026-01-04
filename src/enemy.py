@@ -55,6 +55,12 @@ class Enemy(pygame.sprite.Sprite):
         self.speed = 80
         self.max_hp = 50
         self.hp = self.max_hp
+        
+        # ATTAQUE
+        self.attack_damage = 5
+        self.attack_cooldown = 1.0  # 1 seconde entre chaque attaque
+        self.attack_timer = 0
+        self.attack_range = 25  # Distance pour attaquer
 
         # PÉRIMÈTRE
         self.detection_radius = 180
@@ -76,7 +82,8 @@ class Enemy(pygame.sprite.Sprite):
 
         # ÉTAT
         self.direction = "down"
-        self.state = "walk"   # pas d'idle → on reste en walk
+        self.state = "walk"
+        self.is_moving = False  # Pour gérer l'animation idle
 
         # WANDER
         self.wander_target = None
@@ -92,20 +99,39 @@ class Enemy(pygame.sprite.Sprite):
 
     # UPDATE
     def update(self, dt, player, collision_manager):
+        # Met à jour le cooldown d'attaque
+        if self.attack_timer > 0:
+            self.attack_timer -= dt
+        
         player_pos = player.position
         distance_to_player = self.position.distance_to(player_pos)
 
         # IA
         if distance_to_player <= self.detection_radius:
             direction_vec = player_pos - self.position
-            self.state = "walk"
             self.update_direction(direction_vec)
-            self.move(direction_vec, dt, collision_manager)
+            
+            # Attaque si assez proche
+            if distance_to_player <= self.attack_range:
+                self.try_attack(player)
+                self.is_moving = False  # Arrête de bouger quand il attaque
+            else:
+                # Se déplace vers le joueur seulement s'il est loin
+                self.move(direction_vec, dt, collision_manager)
+                self.is_moving = True
         else:
             self.wander(dt, collision_manager)
 
         # ANIMATION
         self.update_animation(dt)
+    
+    # ATTAQUE
+    def try_attack(self, player):
+        """Tente d'attaquer le joueur si le cooldown est terminé"""
+        if self.attack_timer <= 0:
+            player.stats.take_damage(self.attack_damage)
+            self.attack_timer = self.attack_cooldown
+            print(f"🦔 L'ennemi attaque ! Dégâts: {self.attack_damage} | PV joueur: {player.stats.health}/{player.stats.max_health}")
 
     # ERRANCE
     def wander(self, dt, collision_manager):
@@ -123,11 +149,12 @@ class Enemy(pygame.sprite.Sprite):
 
         direction_vec = self.wander_target - self.position
         if direction_vec.length() < 4:
+            self.is_moving = False
             return
 
-        self.state = "walk"
         self.update_direction(direction_vec)
         self.move(direction_vec, dt, collision_manager)
+        self.is_moving = True
 
     # DIRECTION VISUELLE
     def update_direction(self, direction_vec):
@@ -139,8 +166,14 @@ class Enemy(pygame.sprite.Sprite):
     # ANIMATION SYSTEM
     def update_animation(self, dt):
         anim_name = f"walk_{self.direction}"
-        self.animation.play(anim_name)
-        self.animation.update(dt)
+        
+        if self.is_moving:
+            self.animation.play(anim_name)
+            self.animation.update(dt)
+        else:
+            # Reste sur la dernière frame quand immobile
+            self.animation.play(anim_name)
+            # On ne met pas current_frame = 0, on garde la dernière frame
 
         self.image = self.animation.get_current_frame()
         self.rect = self.image.get_rect(
