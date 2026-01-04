@@ -57,10 +57,10 @@ class TreeCuttingSystem:
         
         return None
 
-    def draw(self, screen):
+    def draw(self, screen, y_offset=20 ):
         """Dessine l'interface de coupe en haut à gauche"""
         x = 20
-        y = 20
+        y = y_offset
         
         # Si près d'un arbre mais pas en train de couper
         if self.is_near_tree and not self.is_cutting:

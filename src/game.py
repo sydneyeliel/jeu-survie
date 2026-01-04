@@ -13,7 +13,6 @@ from systems.seedManager import SeedManager
 from systems.ecologyManager import EcologyManager
 
 
-
 class Game:
     def __init__(self):
         pygame.init()
@@ -21,7 +20,7 @@ class Game:
         pygame.display.set_caption("Island Survival - MVP")
         self.clock = pygame.time.Clock()
         self.running = True
-        self.debug_mode = False  # Appuie sur D pour toggle
+        self.debug_mode = False
 
         # Monde (rendu uniquement)
         self.world = World()
@@ -42,7 +41,7 @@ class Game:
         self.world.add_enemy(self.enemy)
         
         # Spawn initial
-        self.tree_manager.spawn_trees_random(4)  # On commence avec 30 arbres (optimal)
+        self.tree_manager.spawn_trees_random(4)
         self.campfire_manager.spawn_campfires(self.world)
 
         # Systèmes
@@ -53,6 +52,9 @@ class Game:
 
         # UI
         self.hud = HUD(self.player.stats, self.ecology_manager)
+        
+        # Font pour les prompts d'interaction
+        self.interaction_font = pygame.font.SysFont("Arial", 20, bold=True)
 
     def load_fishing_zones(self):
         print("🔍 Chargement des zones de pêche...")
@@ -70,6 +72,20 @@ class Game:
         
         print(f"✓ {zones_found} zones de pêche chargées")
 
+    def run(self):
+        while self.running:
+            dt = self.clock.tick(60) / 1000
+            events = pygame.event.get()
+            result = self.handle_events(events)
+            
+            if result == "quit":
+                self.running = False
+            elif result == "pause":
+                print("⏸️ Pause demandée")
+            
+            self.update(dt)
+            self.render(self.screen)
+
     def handle_events(self, events):
         for event in events:
             if event.type == pygame.QUIT:
@@ -80,12 +96,10 @@ class Game:
 
             # Input pêche
             self.fishing.handle_input(event)
-                            # 🍴 MANGER DU POISSON CUIT (E)
-
+            
             # Input coupe d'arbres
             cut_result = self.tree_cutting.handle_input(event)
             if cut_result == "cut_tree":
-                # Couper l'arbre via le manager
                 if self.tree_cutting.nearest_tree:
                     self.tree_manager.cut_tree(self.tree_cutting.nearest_tree, self.item_manager)
 
@@ -113,6 +127,7 @@ class Game:
                 if event.key == pygame.K_s:
                     self.seed_manager.plant_seed(self.player, self.tree_manager)
 
+                # Manger du poisson cuit avec E
                 if event.key == pygame.K_e:
                     if self.player.stats.inventory['fish_cooked'] > 0:
                         old_health = self.player.stats.health
@@ -122,7 +137,6 @@ class Game:
                         print(f"🍴 Poisson cuit mangé ! +{health_gained:.0f} PV (PV: {self.player.stats.health:.0f}/{self.player.stats.max_health})")
                     else:
                         print("❌ Pas de poisson cuit à manger !")
-                
 
             if event.type == pygame.KEYUP:
                 if event.key == pygame.K_LEFT: self.player.left_pressed = False
@@ -143,7 +157,7 @@ class Game:
         # Mise à jour de l'écologie
         self.ecology_manager.update(self.tree_manager, self.player.stats)
         
-        # Caméra et layers (AVANT de ramasser les items)
+        # Caméra et layers
         self.world.update_camera(self.player.position.x, self.player.position.y)
         self.world.update_sprite_layers(
             self.player, 
@@ -153,7 +167,7 @@ class Game:
             self.seed_manager
         )
         
-        # Ramasser les items (après avoir mis à jour les layers)
+        # Ramasser les items
         self.item_manager.update_items_collision(self.player)
         
         # Systèmes
@@ -163,11 +177,44 @@ class Game:
         # UI
         self.hud.update()
 
+    def draw_interaction_prompt(self, key, text, x, y):
+        """Dessine un prompt d'interaction (carré + texte)"""
+        # Carré avec la touche
+        bg_rect = pygame.Rect(x, y, 40, 40)
+        pygame.draw.rect(self.screen, (0, 0, 0), bg_rect, border_radius=5)
+        pygame.draw.rect(self.screen, (255, 255, 255), bg_rect, 2)
+        
+        text_surf = self.interaction_font.render(key, True, (255, 255, 255))
+        text_rect = text_surf.get_rect(center=bg_rect.center)
+        self.screen.blit(text_surf, text_rect)
+        
+        # Texte d'info
+        info_surf = self.interaction_font.render(text, True, (255, 255, 255))
+        self.screen.blit(info_surf, (x + 50, y + 10))
+
     def render(self, screen):
         self.world.render(self.screen)
 
-        # Interface coupe d'arbres
-        self.tree_cutting.draw(self.screen)
+        # 🎯 Gestion des prompts d'interaction empilés
+        prompt_y_offset = 20  # Position de départ
+        prompt_spacing = 50   # Espacement entre chaque prompt
+        
+        # 🎣 Interface pêche
+        if self.fishing.is_fishing:
+            # Barre de progression en PREMIER (y=20)
+            self.fishing.draw(self.screen)
+            prompt_y_offset += 80  # Décale les autres prompts APRÈS la barre
+        elif self.fishing.is_near_water:
+            self.draw_interaction_prompt("F", "Appuie sur F pour pecher", 20, prompt_y_offset)
+            prompt_y_offset += prompt_spacing
+        
+        # 🪓 Interface coupe d'arbres (gère automatiquement prompt ou barre)
+        if self.tree_cutting.is_near_tree or self.tree_cutting.is_cutting:
+            self.tree_cutting.draw(self.screen, y_offset=prompt_y_offset)
+            if self.tree_cutting.is_cutting:
+                prompt_y_offset += 80  # Barre de progression
+            else:
+                prompt_y_offset += 50  # Simple prompt
         
         # Interface feu de camp
         nearby_campfire = self.campfire_manager.get_nearby_campfire(self.player)
@@ -178,9 +225,6 @@ class Game:
         if hasattr(self.fishing, 'debug_mode') and self.fishing.debug_mode:
             if hasattr(self.fishing, 'draw_debug'):
                 self.fishing.draw_debug(self.screen, self.world.camera_x, self.world.camera_y)
-
-        # Interface pêche
-        self.fishing.draw(self.screen)
         
         # Barres de progression des graines
         self.seed_manager.draw_progress_bars(self.screen)
