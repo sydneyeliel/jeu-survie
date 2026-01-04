@@ -20,23 +20,26 @@ class HUD:
         
         # --- INSTANCIATION ---
         
-        # BARRE DE VIE (À GAUCHE)
+        # BARRE DE VIE (À GAUCHE) - TEXTE ROUGE TRÈS FONCÉ
         self.health_bar = StatBar(
             bar_x, bar_y, 100,
             empty_path="EmptyBar.png",
             fill_path="HealthFill.png",
             icon_path="Heart.png",
-            show_text=False  # Pas de texte pour la vie
+            show_text=True,
+            text_label="health",
+            text_color=(255, 213, 148)  # Rouge très très foncé
         )
         
-        # BARRE D'ÉCOLOGIE (À GAUCHE, SOUS LA VIE)
+        # BARRE D'ÉCOLOGIE (À GAUCHE, SOUS LA VIE) - TEXTE VERT FONCÉ
         self.ecology_bar = StatBar(
             bar_x, bar_y + 60, 100,
             empty_path="EmptyBar.png",
-            fill_path="EcologyFill.png",  # Même couleur que l'énergie
-            icon_path="LeafLogo.png",  # Tu peux remplacer par une icône d'arbre
-            show_text=True,  # Affiche le texte
-            text_label="ecology"  # Le label
+            fill_path="EcologyFill.png",
+            icon_path="LeafLogo.png",
+            show_text=True,
+            text_label="ecology",
+            text_color=(255, 213, 148)  # Vert foncé
         )
         
         # INVENTAIRE (À DROITE)

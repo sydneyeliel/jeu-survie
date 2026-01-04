@@ -2,13 +2,14 @@ import pygame
 import os
 
 class StatBar:
-    def __init__(self, x, y, max_value, empty_path, fill_path, icon_path=None, show_text=False, text_label=""):
+    def __init__(self, x, y, max_value, empty_path, fill_path, icon_path=None, show_text=False, text_label="", text_color=None):
         self.x = x
         self.y = y
         self.max_value = max_value
         self.current_value = max_value
         self.show_text = show_text  # Afficher du texte sur la barre
         self.text_label = text_label  # Le label (ex: "Écologie")
+        self.text_color = text_color if text_color else (255, 255, 255)  # Couleur par défaut = blanc
         
         # --- CONFIGURATION DE LA TAILLE VOULUE ---
         self.BAR_SIZE = (250, 40)
@@ -82,14 +83,8 @@ class StatBar:
             percentage = int((self.current_value / self.max_value) * 100)
             text_str = f"{self.text_label} : {percentage}%"
             
-            # Ombre noire pour la lisibilité
-            shadow = self.font.render(text_str, True, (0, 0, 0))
-            shadow_rect = shadow.get_rect(center=(self.x + self.w // 2 + 1, 
-                                                   self.y + self.h // 2 + 1))
-            screen.blit(shadow, shadow_rect)
-            
-            # Texte blanc par-dessus
-            text = self.font.render(text_str, True, (255, 255, 255))
+            # Texte avec la couleur personnalisée (sans ombre)
+            text = self.font.render(text_str, True, self.text_color)
             text_rect = text.get_rect(center=(self.x + self.w // 2, 
                                                self.y + self.h // 2))
             screen.blit(text, text_rect)
