@@ -5,12 +5,13 @@ from player import Player
 from hud import HUD
 from fishing import FishingSystem
 from treeCutting import TreeCuttingSystem
-from Enemy import Enemy
+from enemy import Enemy
 from systems.itemManager import ItemManager
 from systems.treeManager import TreeManager
 from systems.campfireManager import CampfireManager
 from systems.seedManager import SeedManager
 from systems.ecologyManager import EcologyManager
+
 
 
 class Game:
@@ -69,17 +70,13 @@ class Game:
         
         print(f"✓ {zones_found} zones de pêche chargées")
 
-    def run(self):
-        while self.running:
-            dt = self.clock.tick(60) / 1000
-            self.handle_events()
-            self.update(dt)
-            self.render()
-
-    def handle_events(self):
-        for event in pygame.event.get():
+    def handle_events(self, events):
+        for event in events:
             if event.type == pygame.QUIT:
-                self.running = False
+                return "quit"
+
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                return "pause"
 
             # Input pêche
             self.fishing.handle_input(event)
@@ -154,7 +151,7 @@ class Game:
         # UI
         self.hud.update()
 
-    def render(self):
+    def render(self, screen):
         self.world.render(self.screen)
 
         # Interface coupe d'arbres
