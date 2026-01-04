@@ -93,7 +93,7 @@ class Player(pygame.sprite.Sprite):
         if self.down_pressed:
             movement.y += 1
 
-        # Normalisation + vitesse
+        # Normalisation et vitesse
         if movement.length() != 0:
             movement = movement.normalize() * self.speed * dt
             self.is_moving = True
