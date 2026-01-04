@@ -37,7 +37,7 @@ class World:
     def render(self, screen):
         self.group.draw(screen)
 
-    def update_sprite_layers(self, player, tree_manager, campfire_manager, item_manager):
+    def update_sprite_layers(self, player, tree_manager, campfire_manager, item_manager, seed_manager):
         self.group.change_layer(player, player.rect.bottom)
         
         for tree in tree_manager.get_trees():
@@ -50,3 +50,7 @@ class World:
             # Vérifier que l'item est toujours dans le groupe avant de changer son layer
             if item in self.group.sprites():
                 self.group.change_layer(item, item.rect.bottom)
+
+        for seed in seed_manager.get_seeds():
+            if seed in self.group.sprites():
+                self.group.change_layer(seed, seed.rect.bottom)
