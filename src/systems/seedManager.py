@@ -52,7 +52,9 @@ class SeedManager:
             return False, "Pas de graines !"
         
         player_pos = (player.position.x, player.position.y)
-        
+        can_spawn, reason = tree_manager.can_spawn_at_position(player_pos[0], player_pos[1])
+        if not can_spawn:
+            return False, reason
         # Vérifie collision avec arbres existants
         for tree in tree_manager.get_trees():
             distance = ((tree.rect.centerx - player_pos[0])**2 + 
