@@ -80,7 +80,8 @@ class Game:
 
             # Input pêche
             self.fishing.handle_input(event)
-            
+                            # 🍴 MANGER DU POISSON CUIT (E)
+
             # Input coupe d'arbres
             cut_result = self.tree_cutting.handle_input(event)
             if cut_result == "cut_tree":
@@ -111,6 +112,17 @@ class Game:
                 # Planter une graine avec S
                 if event.key == pygame.K_s:
                     self.seed_manager.plant_seed(self.player, self.tree_manager)
+
+                if event.key == pygame.K_e:
+                    if self.player.stats.inventory['fish_cooked'] > 0:
+                        old_health = self.player.stats.health
+                        self.player.stats.inventory['fish_cooked'] -= 1
+                        self.player.stats.health = min(self.player.stats.health + 20, self.player.stats.max_health)
+                        health_gained = self.player.stats.health - old_health
+                        print(f"🍴 Poisson cuit mangé ! +{health_gained:.0f} PV (PV: {self.player.stats.health:.0f}/{self.player.stats.max_health})")
+                    else:
+                        print("❌ Pas de poisson cuit à manger !")
+                
 
             if event.type == pygame.KEYUP:
                 if event.key == pygame.K_LEFT: self.player.left_pressed = False
