@@ -3,17 +3,16 @@ class PlayerStats:
         # --- STATS DE SURVIE ---
         self.max_health = float(max_health)
         self.health = float(max_health)
-        
-        self.max_energy = float(max_energy)
-        self.energy = float(max_energy)
+
+        self.max_ecology = float(max_energy)
+        self.ecology = float(max_energy)
 
         # --- INVENTAIRE (4 SLOTS) ---
         self.inventory = {
             "wood": 0,
             "fish": 0,           # Poisson CRU
             "fish_cooked": 0,    # Poisson CUIT
-            "seed": 0,
-            "tool": None
+            "seed": 0
         }
 
     # --- GESTION DE LA VIE ---
@@ -26,18 +25,6 @@ class PlayerStats:
         self.health -= amount
         if self.health < 0:
             self.health = 0
-
-    # --- GESTION DE L'ÉNERGIE ---
-    def use_energy(self, amount):
-        if self.energy >= amount:
-            self.energy -= amount
-            return True
-        return False
-
-    def regen_energy(self, amount):
-        self.energy += amount
-        if self.energy > self.max_energy:
-            self.energy = self.max_energy
 
     # --- GESTION INVENTAIRE ---
     def add_wood(self, amount=1):
@@ -72,9 +59,6 @@ class PlayerStats:
     def add_cooked_fish(self, amount=1):
         """Ajoute du poisson CUIT"""
         self.inventory["fish_cooked"] += amount
-
-    def set_tool(self, tool_name):
-        self.inventory["tool"] = tool_name
 
     def eat_fish(self):
         """Mange 1 poisson cuit : +20 PV, +10 Énergie"""

@@ -2,16 +2,17 @@ import pygame
 import os
 
 class StatBar:
-    def __init__(self, x, y, max_value, empty_path, fill_path, icon_path=None):
+    def __init__(self, x, y, max_value, empty_path, fill_path, icon_path=None, show_text=False, text_label=""):
         self.x = x
         self.y = y
         self.max_value = max_value
         self.current_value = max_value
+        self.show_text = show_text  # Afficher du texte sur la barre
+        self.text_label = text_label  # Le label (ex: "Écologie")
         
         # --- CONFIGURATION DE LA TAILLE VOULUE ---
-        # Modifie ces valeurs si tu veux plus gros/plus petit
-        self.BAR_SIZE = (250, 40)  # Largeur, Hauteur de la barre
-        self.ICON_SIZE = (45, 45)  # Taille carré de l'icone
+        self.BAR_SIZE = (250, 40)
+        self.ICON_SIZE = (45, 45)
         
         # --- CHEMINS ---
         current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +28,7 @@ class StatBar:
             full_fill = os.path.join(base_path, fill_path)
             raw_fill = pygame.image.load(full_fill).convert_alpha()
             
-            # --- REDIMENSIONNEMENT (C'est ici la magie) ---
+            # --- REDIMENSIONNEMENT ---
             self.empty_img = pygame.transform.scale(raw_empty, self.BAR_SIZE)
             self.fill_img = pygame.transform.scale(raw_fill, self.BAR_SIZE)
             
@@ -35,12 +36,10 @@ class StatBar:
             if icon_path:
                 full_icon = os.path.join(base_path, icon_path)
                 raw_icon = pygame.image.load(full_icon).convert_alpha()
-                # On redimensionne aussi l'icône
                 self.icon_img = pygame.transform.scale(raw_icon, self.ICON_SIZE)
             else:
                 self.icon_img = None
                 
-            # On met à jour les dimensions utilisées pour le calcul
             self.w = self.BAR_SIZE[0]
             self.h = self.BAR_SIZE[1]
             
@@ -51,6 +50,9 @@ class StatBar:
             self.fill_img = pygame.Surface(self.BAR_SIZE); self.fill_img.fill((200, 0, 0))
             self.icon_img = None
             self.w, self.h = self.BAR_SIZE
+        
+        # Font pour le texte sur la barre
+        self.font = pygame.font.SysFont("Arial", 15, bold=True)
 
     def update(self, value):
         self.current_value = max(0, min(value, self.max_value))
@@ -74,3 +76,20 @@ class StatBar:
             # On la met un peu à gauche (chevauchement)
             icon_x = self.x - 20 
             screen.blit(self.icon_img, (icon_x, icon_y))
+        
+        # 4. Texte au milieu de la barre (si activé)
+        if self.show_text:
+            percentage = int((self.current_value / self.max_value) * 100)
+            text_str = f"{self.text_label} : {percentage}%"
+            
+            # Ombre noire pour la lisibilité
+            shadow = self.font.render(text_str, True, (0, 0, 0))
+            shadow_rect = shadow.get_rect(center=(self.x + self.w // 2 + 1, 
+                                                   self.y + self.h // 2 + 1))
+            screen.blit(shadow, shadow_rect)
+            
+            # Texte blanc par-dessus
+            text = self.font.render(text_str, True, (255, 255, 255))
+            text_rect = text.get_rect(center=(self.x + self.w // 2, 
+                                               self.y + self.h // 2))
+            screen.blit(text, text_rect)
