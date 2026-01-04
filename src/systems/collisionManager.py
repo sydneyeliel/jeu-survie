@@ -6,12 +6,16 @@ class CollisionManager:
        - Polygone 'map' (limite de la carte)
        - Rectangles de collision (arbres, rochers, etc.)
        - Feux de camp (camp_fire)
+       - Zone de plantation des arbres (tree_zone)
+       - Zone interdite pour arbres (campfire_zone)
     """
 
     def __init__(self, tmx_data):
         self.map_polygon = None
         self.collision_rects = []  # Objets génériques
         self.fire_rects = []       # Feux de camp
+        self.tree_zone_polygon = None  # Zone de plantation
+        self.campfire_zone_polygon = None  # Zone interdite
         self.load_collision_data(tmx_data)
 
     # ============================================================
@@ -23,6 +27,8 @@ class CollisionManager:
            - le polygone de boundary 'map'
            - les rectangles de collision (tree_rect / collision_object)
            - les feux de camp (fire_rect / collision_object dans layer 'camp_fire')
+           - la zone de plantation des arbres (tree_zone)
+           - la zone interdite pour arbres (campfire_zone)
         """
 
         for layer in tmx_data.visible_layers:
@@ -33,6 +39,16 @@ class CollisionManager:
                     if (obj.name == "map" or obj.type == "map") and hasattr(obj, "points"):
                         self.map_polygon = [(p[0], p[1]) for p in obj.points]
                         print(f"✓ Polygone MAP chargé : {len(self.map_polygon)} points")
+                    
+                    # ---------- ZONE DE PLANTATION ARBRES ----------
+                    if (obj.name == "tree_zone" or obj.type == "tree_zone") and hasattr(obj, "points"):
+                        self.tree_zone_polygon = [(p[0], p[1]) for p in obj.points]
+                        print(f"✓ Zone de plantation chargée : {len(self.tree_zone_polygon)} points")
+                    
+                    # ---------- ZONE INTERDITE (CAMPFIRE) ----------
+                    if (obj.name == "campfire_zone" or obj.type == "campfire_zone") and hasattr(obj, "points"):
+                        self.campfire_zone_polygon = [(p[0], p[1]) for p in obj.points]
+                        print(f"✓ Zone interdite (campfire) chargée : {len(self.campfire_zone_polygon)} points")
                     
                     # ---------- COLLISION ARBRES / OBJETS ----------
                     if obj.name == "tree_rect" or obj.type == "collision_object":
@@ -94,6 +110,7 @@ class CollisionManager:
     # ============================================================
 
     def point_in_polygon(self, point, polygon):
+        """Ray casting algorithm pour savoir si un point est dans un polygone"""
         x, y = point
         inside = False
 

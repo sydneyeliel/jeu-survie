@@ -41,7 +41,7 @@ class Game:
         self.world.add_enemy(self.enemy)
         
         # Spawn initial
-        self.tree_manager.spawn_trees_random(30)  # On commence avec 30 arbres (optimal)
+        self.tree_manager.spawn_trees_random(4)  # On commence avec 30 arbres (optimal)
         self.campfire_manager.spawn_campfires(self.world)
 
         # Systèmes
