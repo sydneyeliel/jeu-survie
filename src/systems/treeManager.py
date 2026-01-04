@@ -38,7 +38,16 @@ class TreeManager:
                 placed += 1
 
             attempts += 1
-    
+            
+    def spawn_tree(self, x, y):
+        """🔥 NOUVEAU : Fait apparaître un arbre adulte à une position précise"""
+        new_tree = Tree(x, y)
+        self.trees.add(new_tree)
+        self.world.group.add(new_tree)
+        # Forcer le layer pour être visible
+        self.world.group.change_layer(new_tree, new_tree.rect.bottom)
+
+
     def cut_tree(self, tree, item_manager):
         if tree in self.trees:
             for i in range(3):

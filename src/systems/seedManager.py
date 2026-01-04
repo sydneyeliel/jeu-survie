@@ -12,7 +12,7 @@ class Seed(pygame.sprite.Sprite):
     def load_icon(cls):
         """Charge l'icône de graine"""
         if cls.seed_icon is None:
-            base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
             seed_path = os.path.join(base_dir, "assets", "tilesets", "seed.png")
             cls.seed_icon = pygame.image.load(seed_path).convert_alpha()
             cls.seed_icon = pygame.transform.scale(cls.seed_icon, (24, 24))
