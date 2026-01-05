@@ -755,7 +755,7 @@
    <polygon points="0,0 -92,74 -114,195 -51,284 134,333 278,310 381,230 401,111 322,-17 168,-56 23,-21"/>
   </object>
  </objectgroup>
- <objectgroup id="30" name="rock_objects" visible="0" locked="1">
+ <objectgroup id="30" name="rock_objects" locked="1">
   <object id="56" name="rock_rect" type="collision_object" x="527.863" y="313.176" width="29.3934" height="24.0094" visible="0"/>
   <object id="57" name="rock_rect" type="collision_object" x="719.764" y="440.482" width="29.3934" height="24.7234" visible="0"/>
   <object id="58" name="rock_rect" type="collision_object" x="847.657" y="825.042" width="29.3934" height="24.7234" visible="0"/>
