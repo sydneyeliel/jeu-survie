@@ -45,7 +45,7 @@ class StatBar:
             self.h = self.BAR_SIZE[1]
             
         except Exception as e:
-            print(f"⚠️ ERREUR UI : {e}")
+            print(f" ERREUR UI : {e}")
             # Fallback
             self.empty_img = pygame.Surface(self.BAR_SIZE); self.empty_img.fill((50, 50, 50))
             self.fill_img = pygame.Surface(self.BAR_SIZE); self.fill_img.fill((200, 0, 0))

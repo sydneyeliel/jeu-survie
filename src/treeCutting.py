@@ -27,7 +27,7 @@ class TreeCuttingSystem:
         # Si plus près d'un arbre, annule la coupe
         if not self.is_near_tree:
             if self.is_cutting:
-                print("🪓 Coupe annulée (trop loin)")
+                print(" Coupe annulée (trop loin)")
             self.is_cutting = False
             self.cut_progress = 0
             return
@@ -46,11 +46,11 @@ class TreeCuttingSystem:
             if self.is_near_tree and not self.is_cutting:
                 self.is_cutting = True
                 self.cut_progress = 0
-                print("🪓 Coupe en cours...")
+                print(" Coupe en cours...")
             
             # Finaliser la coupe
             elif self.is_cutting and self.cut_progress >= 100:
-                print("🌲 Arbre coupé !")
+                print(" Arbre coupé !")
                 self.is_cutting = False
                 self.cut_progress = 0
                 return "cut_tree"  # Signal pour couper l'arbre

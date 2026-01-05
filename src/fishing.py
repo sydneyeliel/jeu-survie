@@ -27,7 +27,7 @@ class FishingSystem:
             print("✓ Image poisson chargée !")
 
         except Exception as e:
-            print(f"❌ Erreur : {e}")
+            print(f" Erreur : {e}")
             print(f"   Chemin : {fish_path}")
 
             # Image fallback : ROND BLEU CIEL AGRANDI
@@ -78,7 +78,7 @@ class FishingSystem:
                 print("🎣 Ligne lancée...")
 
             elif self.is_fishing and self.bar_progress >= 100:
-                print("🐟 Poisson attrapé !")
+                print(" Poisson attrapé !")
 
                 if hasattr(self.player, 'stats'):
                     if hasattr(self.player.stats, 'add_fish'):

@@ -6,7 +6,7 @@ class Tree(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
         
-        # 🔥 Configuration de l'animation
+        #  Configuration de l'animation
         base = os.path.dirname(os.path.dirname(__file__))
         spritesheet_path = os.path.join(base, "assets", "tilesets", "tree1.png")
         
@@ -32,7 +32,7 @@ class Tree(pygame.sprite.Sprite):
         self.image = self.animation.get_current_frame()
         self.rect = self.image.get_rect(midbottom=(x, y))
         
-        # 🔥 Hitbox du tronc (collision plus précise)
+        #  Hitbox du tronc (collision plus précise)
         self.trunk_width = 25
         self.trunk_height = 25
         self.trunk_rect = pygame.Rect(
@@ -43,11 +43,11 @@ class Tree(pygame.sprite.Sprite):
         )
     
     def update(self, dt):
-        # 🔥 Met à jour l'animation
+        #  Met à jour l'animation
         self.animation.update(dt)
         self.image = self.animation.get_current_frame()
         
-        # 🔥 Garde la hitbox synchronisée
+        #  Garde la hitbox synchronisée
         self.trunk_rect = pygame.Rect(
             self.rect.centerx - self.trunk_width // 2,
             self.rect.bottom - self.trunk_height,
