@@ -42,9 +42,9 @@ class Player(pygame.sprite.Sprite):
         # ANIMATION SYSTEM
         try:
             self.animation = AnimationSystem("assets/tilesets/player.png", frame_config, animation_speed=0.15)
-            print("✅ AnimationSystem Player chargé")
+            print(" AnimationSystem Player chargé")
         except Exception as e:
-            print(f"❌ ERREUR AnimationSystem Player : {e}")
+            print(f" ERREUR AnimationSystem Player : {e}")
             self.animation = None
             self.image = pygame.Surface((32, 32))
             self.image.fill((0, 255, 0))
@@ -66,7 +66,7 @@ class Player(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.center = (int(self.position.x), int(self.position.y))
 
-        # 🔥 HITBOX COLLISION (pieds du joueur)
+        #  HITBOX COLLISION (pieds du joueur)
         hitbox_width = 8
         hitbox_height = 8
         self.hitbox = pygame.Rect(
@@ -93,7 +93,7 @@ class Player(pygame.sprite.Sprite):
         if self.down_pressed:
             movement.y += 1
 
-        # Normalisation et vitesse
+        # Normalisation + vitesse
         if movement.length() != 0:
             movement = movement.normalize() * self.speed * dt
             self.is_moving = True
@@ -117,7 +117,7 @@ class Player(pygame.sprite.Sprite):
         self.position += movement
         self.rect.center = (int(self.position.x), int(self.position.y))
         
-        # 🔥 Met à jour la hitbox
+        #  Met à jour la hitbox
         hitbox_width = 8
         hitbox_height = 8
         self.hitbox = pygame.Rect(
@@ -133,7 +133,7 @@ class Player(pygame.sprite.Sprite):
         if collision_manager and collision_manager.check_collision(self.hitbox):
             collision = True
 
-        # 🔥 Collision avec les arbres
+        #  Collision avec les arbres
         if tree_group:
             for tree in tree_group:
                 collision_rect = tree.trunk_rect if hasattr(tree, 'trunk_rect') else tree.rect

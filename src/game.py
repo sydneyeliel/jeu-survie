@@ -57,7 +57,7 @@ class Game:
         self.interaction_font = pygame.font.SysFont("Arial", 20, bold=True)
 
     def load_fishing_zones(self):
-        print("🔍 Chargement des zones de pêche...")
+        print(" Chargement des zones de pêche...")
         zones_found = 0
         
         for layer in self.world.tmx_data.visible_layers:
@@ -81,7 +81,7 @@ class Game:
             if result == "quit":
                 self.running = False
             elif result == "pause":
-                print("⏸️ Pause demandée")
+                print(" Pause demandée")
             
             self.update(dt)
             self.render(self.screen)
@@ -134,9 +134,9 @@ class Game:
                         self.player.stats.inventory['fish_cooked'] -= 1
                         self.player.stats.health = min(self.player.stats.health + 20, self.player.stats.max_health)
                         health_gained = self.player.stats.health - old_health
-                        print(f"🍴 Poisson cuit mangé ! +{health_gained:.0f} PV (PV: {self.player.stats.health:.0f}/{self.player.stats.max_health})")
+                        print(f" Poisson cuit mangé ! +{health_gained:.0f} PV (PV: {self.player.stats.health:.0f}/{self.player.stats.max_health})")
                     else:
-                        print("❌ Pas de poisson cuit à manger !")
+                        print(" Pas de poisson cuit à manger !")
 
             if event.type == pygame.KEYUP:
                 if event.key == pygame.K_LEFT: self.player.left_pressed = False
@@ -195,11 +195,11 @@ class Game:
     def render(self, screen):
         self.world.render(self.screen)
 
-        # 🎯 Gestion des prompts d'interaction empilés
+        #  Gestion des prompts d'interaction empilés
         prompt_y_offset = 20  # Position de départ
         prompt_spacing = 50   # Espacement entre chaque prompt
         
-        # 🎣 Interface pêche
+        #  Interface pêche
         if self.fishing.is_fishing:
             # Barre de progression en PREMIER (y=20)
             self.fishing.draw(self.screen)
@@ -208,7 +208,7 @@ class Game:
             self.draw_interaction_prompt("F", "Appuie sur F pour pecher", 20, prompt_y_offset)
             prompt_y_offset += prompt_spacing
         
-        # 🪓 Interface coupe d'arbres (gère automatiquement prompt ou barre)
+        #  Interface coupe d'arbres (gère automatiquement prompt ou barre)
         if self.tree_cutting.is_near_tree or self.tree_cutting.is_cutting:
             self.tree_cutting.draw(self.screen, y_offset=prompt_y_offset)
             if self.tree_cutting.is_cutting:

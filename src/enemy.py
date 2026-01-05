@@ -131,7 +131,7 @@ class Enemy(pygame.sprite.Sprite):
         if self.attack_timer <= 0:
             player.stats.take_damage(self.attack_damage)
             self.attack_timer = self.attack_cooldown
-            print(f"🦔 L'ennemi attaque ! Dégâts: {self.attack_damage} | PV joueur: {player.stats.health}/{player.stats.max_health}")
+            print(f" L'ennemi attaque ! Dégâts: {self.attack_damage} | PV joueur: {player.stats.health}/{player.stats.max_health}")
 
     # ERRANCE
     def wander(self, dt, collision_manager):

@@ -1,6 +1,6 @@
 import pygame
 from player import Player
-from Enemy import Enemy
+from enemy import Enemy
 
 pygame.init()
 screen = pygame.display.set_mode((640, 480))

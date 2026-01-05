@@ -22,9 +22,9 @@ class AnimationSystem:
         # Chargement du spritesheet
         try:
             self.spritesheet = pygame.image.load(spritesheet_path).convert_alpha()
-            print(f"✅ Spritesheet chargé : {spritesheet_path} ({self.spritesheet.get_width()}x{self.spritesheet.get_height()})")
+            print(f" Spritesheet chargé : {spritesheet_path} ({self.spritesheet.get_width()}x{self.spritesheet.get_height()})")
         except pygame.error as e:
-            print(f"❌ ERREUR chargement spritesheet '{spritesheet_path}': {e}")
+            print(f" ERREUR chargement spritesheet '{spritesheet_path}': {e}")
             # Création d'un spritesheet de secours (carré rose)
             self.spritesheet = pygame.Surface((128, 128))
             self.spritesheet.fill((255, 0, 255))
@@ -54,7 +54,7 @@ class AnimationSystem:
                     frame_surface = self.spritesheet.subsurface(pygame.Rect(x, y, w, h))
                     frames.append(frame_surface)
                 except ValueError as e:
-                    print(f"⚠️ Frame invalide pour '{anim_name}' à ({x},{y},{w},{h}): {e}")
+                    print(f"Frame invalide pour '{anim_name}' à ({x},{y},{w},{h}): {e}")
                     # Frame de secours
                     fallback = pygame.Surface((w, h))
                     fallback.fill((255, 0, 255))
@@ -69,7 +69,7 @@ class AnimationSystem:
         Si l'animation est différente, repart de la frame 0.
         """
         if animation_name not in self.animations:
-            print(f"⚠️ Animation '{animation_name}' introuvable ! Animations dispo : {list(self.animations.keys())}")
+            print(f" Animation '{animation_name}' introuvable ! Animations dispo : {list(self.animations.keys())}")
             return
         
         if animation_name != self.current_animation:
