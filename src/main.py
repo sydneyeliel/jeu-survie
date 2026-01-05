@@ -28,7 +28,8 @@ def main():
         if state == "menu":
             action = menu.update(events)
             if action == "start":
-                state = "game"
+                 menu.index = 0 
+                 state = "game"
             elif action == "quit":
                 running = False
 
@@ -44,6 +45,7 @@ def main():
         elif state == "pause":
             action = menu.update_pause(events)
             if action == "resume":
+                menu.index = 0
                 state = "game"
             elif action == "quit":
                 running = False
