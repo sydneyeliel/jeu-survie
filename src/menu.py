@@ -1,7 +1,8 @@
 import pygame
 import os
+from button import Button
 
-# Chemin absolu vers le dossier saves
+# Directory for saves
 SAVE_DIR = os.path.join(os.path.dirname(__file__), "saves")
 if not os.path.exists(SAVE_DIR):
     os.makedirs(SAVE_DIR)
@@ -10,156 +11,146 @@ class Menu:
     def __init__(self, screen):
         self.screen = screen
         self.width, self.height = screen.get_size()
-        self.font = pygame.font.SysFont("Arial", 50)
+
         self.title_font = pygame.font.SysFont("Arial", 80)
+        self.font = pygame.font.SysFont("Arial", 50)
 
-        self.main_options = ["Start", "Load Game", "Quit"]
-        self.pause_options = ["Resume", "Restart", "Save", "Quit"]
+        # ----- Main Menu Buttons -----
+        self.main_buttons = [
+            Button("Start", (self.width // 2, 320)),
+            Button("Load Game", (self.width // 2, 400)),
+            Button("Quit", (self.width // 2, 480))
+        ]
+
+        # ----- Pause Menu Buttons -----
+        self.pause_buttons = [
+            Button("Resume", (self.width // 2, 300)),
+            Button("Save", (self.width // 2, 380)),
+            Button("Restart", (self.width // 2, 460)),
+            Button("Main Menu", (self.width // 2, 540))
+        ]
+
         self.index = 0
-
-        # Load menu
-        self.load_options = []
-        self.load_index = 0
-        self.in_load_menu = False
+        self.update_selection(self.main_buttons)
 
         # Save input
         self.input_active = False
         self.input_text = ""
 
-        # Message sauvegarde
+        # Save message timer
         self.save_message_timer = 0
 
     # ---------------------
-    # RENDER MENU
+    # Update selection for buttons
     # ---------------------
-    def render(self, state):
-        self.screen.fill((0, 0, 0))
-        if state == "menu":
-            title = self.title_font.render("SURVIVAL ISLAND", True, (255, 255, 255))
-            if self.in_load_menu:
-                title = self.title_font.render("LOAD GAME", True, (255, 255, 0))
-        elif state == "pause":
-            title = self.title_font.render("PAUSED", True, (255, 0, 0))
-        else:
-            title = self.title_font.render("", True, (255, 255, 255))
-
-        title_rect = title.get_rect(center=(self.width // 2, 150))
-        self.screen.blit(title, title_rect)
-
-        # Champ texte pour le save
-        if self.input_active:
-            input_box = pygame.Rect(self.width // 2 - 200, 350, 400, 70)
-            pygame.draw.rect(self.screen, (255, 255, 255), input_box, 3)
-            txt_surface = self.font.render(self.input_text, True, (255, 255, 255))
-            self.screen.blit(txt_surface, (input_box.x + 10, input_box.y + 10))
-        # Menu load
-        elif self.in_load_menu:
-            for i, option in enumerate(self.load_options):
-                color = (255, 0, 0) if i == self.load_index else (255, 255, 255)
-                text = self.font.render(option, True, color)
-                rect = text.get_rect(center=(self.width // 2, 300 + i * 60))
-                self.screen.blit(text, rect)
-        # Menu principal ou pause
-        else:
-            options = self.main_options if state == "menu" else self.pause_options
-            for i, option in enumerate(options):
-                color = (255, 0, 0) if i == self.index else (255, 255, 255)
-                text = self.font.render(option, True, color)
-                rect = text.get_rect(center=(self.width // 2, 300 + i * 60))
-                self.screen.blit(text, rect)
-
-        # Afficher le message de sauvegarde
-        if self.save_message_timer > 0:
-            msg = self.font.render("Sauvegarde enregistrée !", True, (0, 255, 0))
-            self.screen.blit(msg, (self.width // 2 - 200, 500))
+    def update_selection(self, buttons):
+        for i, btn in enumerate(buttons):
+            btn.selected = (i == self.index)
 
     # ---------------------
-    # UPDATE MENU PRINCIPAL
+    # Update Main Menu
     # ---------------------
     def update(self, events):
-        if self.in_load_menu:
-            return self.update_load(events)
-        if self.input_active:
-            return self.update_input(events)
+        buttons = self.main_buttons
 
         for event in events:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_UP:
-                    self.index = (self.index - 1) % len(self.main_options)
-                if event.key == pygame.K_DOWN:
-                    self.index = (self.index + 1) % len(self.main_options)
-                if event.key == pygame.K_RETURN:
+                    self.index = (self.index - 1) % len(buttons)
+                    self.update_selection(buttons)
+                elif event.key == pygame.K_DOWN:
+                    self.index = (self.index + 1) % len(buttons)
+                    self.update_selection(buttons)
+                elif event.key == pygame.K_RETURN:
                     if self.index == 0:
                         return "start"
                     elif self.index == 1:
-                        self.load_options = [f[:-5] for f in os.listdir(SAVE_DIR) if f.endswith(".json")]
-                        if not self.load_options:
-                            print("Aucune sauvegarde trouvée !")
-                            return None
-                        self.in_load_menu = True
-                        self.load_index = 0
-                        return None
+                        return "load"
                     elif self.index == 2:
                         return "quit"
         return None
 
     # ---------------------
-    # UPDATE MENU PAUSE
+    # Update Pause Menu
     # ---------------------
     def update_pause(self, events):
+        buttons = self.pause_buttons
+
+        # If save input is active
         if self.input_active:
             return self.update_input(events)
 
         for event in events:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_UP:
-                    self.index = (self.index - 1) % len(self.pause_options)
-                if event.key == pygame.K_DOWN:
-                    self.index = (self.index + 1) % len(self.pause_options)
-                if event.key == pygame.K_RETURN:
+                    self.index = (self.index - 1) % len(buttons)
+                    self.update_selection(buttons)
+                elif event.key == pygame.K_DOWN:
+                    self.index = (self.index + 1) % len(buttons)
+                    self.update_selection(buttons)
+                elif event.key == pygame.K_RETURN:
                     if self.index == 0:
                         return "resume"
                     elif self.index == 1:
-                        return "restart"
-                    elif self.index == 2:
                         self.input_active = True
                         self.input_text = ""
                         return None
+                    elif self.index == 2:
+                        return "restart"
                     elif self.index == 3:
-                        return "quit"
+                        return "menu"  # return to main menu
         return None
 
     # ---------------------
-    # UPDATE MENU LOAD GAME
-    # ---------------------
-    def update_load(self, events):
-        for event in events:
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_UP:
-                    self.load_index = (self.load_index - 1) % len(self.load_options)
-                if event.key == pygame.K_DOWN:
-                    self.load_index = (self.load_index + 1) % len(self.load_options)
-                if event.key == pygame.K_RETURN:
-                    save_name = self.load_options[self.load_index]
-                    self.in_load_menu = False
-                    return ("load", save_name)
-                if event.key == pygame.K_ESCAPE:
-                    self.in_load_menu = False
-        return None
-
-    # ---------------------
-    # UPDATE INPUT TEXT
+    # Update Save Input
     # ---------------------
     def update_input(self, events):
         for event in events:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RETURN:
                     save_name = self.input_text.strip()
+                    if save_name:
+                        path = os.path.join(SAVE_DIR, f"{save_name}.json")
+                        with open(path, "w") as f:
+                            f.write("{}")  # replace with your game data
+                        self.save_message_timer = 120
                     self.input_active = False
-                    return ("save", save_name)
+                    return None
                 elif event.key == pygame.K_BACKSPACE:
                     self.input_text = self.input_text[:-1]
                 else:
                     if len(self.input_text) < 20:
                         self.input_text += event.unicode
         return None
+
+    # ---------------------
+    # Render
+    # ---------------------
+    def render(self, state):
+        self.screen.fill((0, 0, 0))
+
+        # Title
+        if state == "menu":
+            title = self.title_font.render("SURVIVAL ISLAND", True, (255, 255, 255))
+            self.screen.blit(title, title.get_rect(center=(self.width // 2, 180)))
+            for btn in self.main_buttons:
+                btn.draw(self.screen)
+
+        elif state == "pause":
+            title = self.title_font.render("PAUSED", True, (255, 80, 80))
+            self.screen.blit(title, title.get_rect(center=(self.width // 2, 180)))
+            for btn in self.pause_buttons:
+                btn.draw(self.screen)
+
+        # Input box for saving
+        if self.input_active:
+            box = pygame.Rect(self.width // 2 - 200, 350, 400, 70)
+            pygame.draw.rect(self.screen, (255, 255, 255), box, 3)
+            txt_surf = self.font.render(self.input_text, True, (255, 255, 255))
+            self.screen.blit(txt_surf, (box.x + 10, box.y + 10))
+
+        # Display save message
+        if self.save_message_timer > 0:
+            msg = self.font.render("Game Saved!", True, (0, 255, 0))
+            self.screen.blit(msg, (self.width // 2 - 150, 600))
+            self.save_message_timer -= 1
