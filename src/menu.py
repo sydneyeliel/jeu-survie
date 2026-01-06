@@ -12,7 +12,7 @@ class Menu:
         self.screen = screen
         self.width, self.height = screen.get_size()
 
-        self.title_font = pygame.font.SysFont("Arial", 80)
+        self.title_font = pygame.font.SysFont("Arial", 80, bold=True)
         self.font = pygame.font.SysFont("Arial", 50)
 
         # ----- Main Menu Buttons -----
@@ -127,20 +127,21 @@ class Menu:
     # Render
     # ---------------------
     def render(self, state):
-        self.screen.fill((0, 0, 0))
+        # Fond sombre + gradient léger
+        self.screen.fill((25, 25, 35))
 
-        # Title
+        # Titre
         if state == "menu":
-            title = self.title_font.render("SURVIVAL ISLAND", True, (255, 255, 255))
+            title = self.title_font.render("SURVIVAL ISLAND", True, (255, 215, 0))
             self.screen.blit(title, title.get_rect(center=(self.width // 2, 180)))
             for btn in self.main_buttons:
-                btn.draw(self.screen)
+                self.draw_button(btn)
 
         elif state == "pause":
             title = self.title_font.render("PAUSED", True, (255, 80, 80))
             self.screen.blit(title, title.get_rect(center=(self.width // 2, 180)))
             for btn in self.pause_buttons:
-                btn.draw(self.screen)
+                self.draw_button(btn)
 
         # Input box for saving
         if self.input_active:
@@ -154,3 +155,19 @@ class Menu:
             msg = self.font.render("Game Saved!", True, (0, 255, 0))
             self.screen.blit(msg, (self.width // 2 - 150, 600))
             self.save_message_timer -= 1
+
+    # ---------------------
+    # Draw Button with style
+    # ---------------------
+    def draw_button(self, btn):
+        # Box
+        rect = pygame.Rect(btn.pos[0] - 150, btn.pos[1] - 40, 300, 70)
+        color = (255, 80, 80) if btn.selected else (50, 50, 70)
+        pygame.draw.rect(self.screen, color, rect, border_radius=12)
+
+        # Text
+        font_size = 48 if btn.selected else 36
+        font = pygame.font.SysFont("Arial", font_size, bold=True)
+        text_surf = font.render(btn.text, True, (255, 255, 255))
+        self.screen.blit(text_surf, (rect.centerx - text_surf.get_width() // 2,
+                                     rect.centery - text_surf.get_height() // 2))
