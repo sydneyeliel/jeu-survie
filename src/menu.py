@@ -30,29 +30,32 @@ class Menu:
             Button("Main Menu", (self.width // 2, 540))
         ]
 
+        # ----- Game Over Buttons -----
+        self.gameover_buttons = [
+            Button("Restart", (self.width // 2, 360)),
+            Button("Main Menu", (self.width // 2, 440))
+        ]
+
         self.index = 0
+        self.gameover_index = 0
         self.update_selection(self.main_buttons)
+        self.update_selection(self.gameover_buttons)
 
         # Save input
         self.input_active = False
         self.input_text = ""
-
-        # Save message timer
         self.save_message_timer = 0
 
     # ---------------------
-    # Update selection for buttons
-    # ---------------------
     def update_selection(self, buttons):
         for i, btn in enumerate(buttons):
-            btn.selected = (i == self.index)
+            if hasattr(btn, "selected"):
+                btn.selected = (i == self.index)
 
     # ---------------------
-    # Update Main Menu
-    # ---------------------
+    # Main Menu
     def update(self, events):
         buttons = self.main_buttons
-
         for event in events:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_UP:
@@ -71,12 +74,11 @@ class Menu:
         return None
 
     # ---------------------
-    # Update Pause Menu
-    # ---------------------
+    # Pause Menu
     def update_pause(self, events):
         buttons = self.pause_buttons
 
-        # If save input is active
+        # Save input
         if self.input_active:
             return self.update_input(events)
 
@@ -98,12 +100,32 @@ class Menu:
                     elif self.index == 2:
                         return "restart"
                     elif self.index == 3:
-                        return "menu"  # return to main menu
+                        return "menu"
         return None
 
     # ---------------------
-    # Update Save Input
+    # Game Over Menu
+    def update_gameover(self, events):
+        buttons = self.gameover_buttons
+        for event in events:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_UP:
+                    self.gameover_index = (self.gameover_index - 1) % len(buttons)
+                    for i, btn in enumerate(buttons):
+                        btn.selected = (i == self.gameover_index)
+                elif event.key == pygame.K_DOWN:
+                    self.gameover_index = (self.gameover_index + 1) % len(buttons)
+                    for i, btn in enumerate(buttons):
+                        btn.selected = (i == self.gameover_index)
+                elif event.key == pygame.K_RETURN:
+                    if self.gameover_index == 0:
+                        return "restart"
+                    elif self.gameover_index == 1:
+                        return "menu"
+        return None
+
     # ---------------------
+    # Save input
     def update_input(self, events):
         for event in events:
             if event.type == pygame.KEYDOWN:
@@ -112,7 +134,7 @@ class Menu:
                     if save_name:
                         path = os.path.join(SAVE_DIR, f"{save_name}.json")
                         with open(path, "w") as f:
-                            f.write("{}")  # replace with your game data
+                            f.write("{}")
                         self.save_message_timer = 120
                     self.input_active = False
                     return None
@@ -125,23 +147,26 @@ class Menu:
 
     # ---------------------
     # Render
-    # ---------------------
     def render(self, state):
-        # Fond sombre + gradient léger
-        self.screen.fill((25, 25, 35))
+        self.screen.fill((25, 25, 35))  # fond sombre
 
-        # Titre
         if state == "menu":
             title = self.title_font.render("SURVIVAL ISLAND", True, (255, 215, 0))
             self.screen.blit(title, title.get_rect(center=(self.width // 2, 180)))
             for btn in self.main_buttons:
-                self.draw_button(btn)
+                btn.draw(self.screen)
 
         elif state == "pause":
             title = self.title_font.render("PAUSED", True, (255, 80, 80))
             self.screen.blit(title, title.get_rect(center=(self.width // 2, 180)))
             for btn in self.pause_buttons:
-                self.draw_button(btn)
+                btn.draw(self.screen)
+
+        elif state == "gameover":
+            title = self.title_font.render("GAME OVER", True, (255, 0, 0))
+            self.screen.blit(title, title.get_rect(center=(self.width // 2, 180)))
+            for btn in self.gameover_buttons:
+                btn.draw(self.screen)
 
         # Input box for saving
         if self.input_active:
@@ -155,19 +180,4 @@ class Menu:
             msg = self.font.render("Game Saved!", True, (0, 255, 0))
             self.screen.blit(msg, (self.width // 2 - 150, 600))
             self.save_message_timer -= 1
-
-    # ---------------------
-    # Draw Button with style
-    # ---------------------
-    def draw_button(self, btn):
-        # Box
-        rect = pygame.Rect(btn.pos[0] - 150, btn.pos[1] - 40, 300, 70)
-        color = (255, 80, 80) if btn.selected else (50, 50, 70)
-        pygame.draw.rect(self.screen, color, rect, border_radius=12)
-
-        # Text
-        font_size = 48 if btn.selected else 36
-        font = pygame.font.SysFont("Arial", font_size, bold=True)
-        text_surf = font.render(btn.text, True, (255, 255, 255))
-        self.screen.blit(text_surf, (rect.centerx - text_surf.get_width() // 2,
-                                     rect.centery - text_surf.get_height() // 2))
+    
