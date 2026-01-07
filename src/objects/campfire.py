@@ -200,10 +200,10 @@ class Campfire(pygame.sprite.Sprite):
         if not self.is_on:
             # Feu éteint : bouton grisé
             pygame.draw.rect(screen, (100, 100, 100), key_bg_c, 2, border_radius=5)
-            key_text_c = self.font.render("C", True, (150, 150, 150))
+            key_text_c = self.font.render("V", True, (150, 150, 150))
         else:
             pygame.draw.rect(screen, (255, 255, 255), key_bg_c, 2, border_radius=5)
-            key_text_c = self.font.render("C", True, (255, 255, 255))
+            key_text_c = self.font.render("V", True, (255, 255, 255))
         
         key_rect_c = key_text_c.get_rect(center=key_bg_c.center)
         screen.blit(key_text_c, key_rect_c)
