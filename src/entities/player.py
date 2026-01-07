@@ -1,6 +1,6 @@
 import pygame
-from playerStats import PlayerStats
-from animationSystem import AnimationSystem
+from entities.playerStats import PlayerStats
+from systems.animationSystem import AnimationSystem
 
 
 # ==================== CONFIG ANIMATIONS ====================

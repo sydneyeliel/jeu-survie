@@ -1,14 +1,14 @@
 import pygame
 import os
-from animationSystem import AnimationSystem
+from systems.animationSystem import AnimationSystem
 
 class Tree(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
         
         #  Configuration de l'animation
-        base = os.path.dirname(os.path.dirname(__file__))
-        spritesheet_path = os.path.join(base, "assets", "tilesets", "tree1.png")
+        base_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        spritesheet_path = os.path.join(base_dir, "assets", "tilesets", "tree1.png")
         
         # Configuration des 8 frames (128x128 chacune, sur une ligne)
         frame_config = {

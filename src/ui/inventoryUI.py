@@ -9,12 +9,12 @@ class InventoryUI:
         self.padding = 0
         self.font = pygame.font.SysFont("Arial", 20, bold=True)
 
-        base_dir = os.path.dirname(os.path.abspath(__file__))
+        base_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
         self.icons = {
-            "wood": pygame.transform.scale(pygame.image.load(os.path.join(base_dir, "../assets/tilesets/wood.png")).convert_alpha(), (40, 40)),
-            "fish": pygame.transform.scale(pygame.image.load(os.path.join(base_dir, "../assets/tilesets/fish.png")).convert_alpha(), (40, 40)),
-            "fish_cooked": pygame.transform.scale(pygame.image.load(os.path.join(base_dir, "../assets/tilesets/fish_cooked.png")).convert_alpha(), (40, 40)),
-            "seed": pygame.transform.scale(pygame.image.load(os.path.join(base_dir, "../assets/tilesets/seed.png")).convert_alpha(), (40, 40))
+            "wood": pygame.transform.scale(pygame.image.load(os.path.join(base_dir, "assets", "tilesets", "wood.png")).convert_alpha(), (40, 40)),
+            "fish": pygame.transform.scale(pygame.image.load(os.path.join(base_dir, "assets", "tilesets", "fish.png")).convert_alpha(), (40, 40)),
+            "fish_cooked": pygame.transform.scale(pygame.image.load(os.path.join(base_dir, "assets", "tilesets", "fish_cooked.png")).convert_alpha(), (40, 40)),
+            "seed": pygame.transform.scale(pygame.image.load(os.path.join(base_dir, "assets", "tilesets", "seed.png")).convert_alpha(), (40, 40))
         }
 
         self.slot_bg_color = (45, 55, 65)

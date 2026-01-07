@@ -2,12 +2,12 @@ import pygame
 import pytmx
 import pyscroll
 import os
-from systems.collisionManager import CollisionManager
+from managers.collisionManager import CollisionManager
 
 
 class World:
     def __init__(self):
-        base = os.path.dirname(os.path.dirname(__file__))
+        base = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
         tmx_file = os.path.join(base, "assets", "maps", "island.tmx")
         self.tmx_data = pytmx.load_pygame(tmx_file)
         map_data = pyscroll.data.TiledMapData(self.tmx_data)

@@ -15,9 +15,9 @@ class StatBar:
         self.BAR_SIZE = (250, 40)
         self.ICON_SIZE = (45, 45)
         
-        # --- CHEMINS ---
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-        base_path = os.path.join(current_dir, "..", "assets", "images")
+        # Remonter de ui/ → src/ → racine projet
+        base_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        base_path = os.path.join(base_dir, "assets", "images")
         
         print(f"--- Chargement UI depuis : {base_path}")
 
