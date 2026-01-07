@@ -9,7 +9,7 @@ class Audio:
         self.sounds = {}
 
     # ==================================================
-    # MUSIQUE (celle que tu as déjà)
+    # MUSIQUE 
     # ==================================================
     def play_music(self, filename, volume=0.5, loop=-1):
         path = os.path.join(self.sound_folder, filename)
