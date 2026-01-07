@@ -1,6 +1,6 @@
 import pygame
 import random
-from item import Item
+from objects.item import Item
 
 
 class ItemManager:

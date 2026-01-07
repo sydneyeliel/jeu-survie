@@ -1,7 +1,7 @@
 import pygame
 import math
 import random
-from animationSystem import AnimationSystem
+from systems.animationSystem import AnimationSystem
 
 
 # ============================

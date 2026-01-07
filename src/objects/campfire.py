@@ -23,7 +23,7 @@ class Campfire(pygame.sprite.Sprite):
         # Zone d'interaction
         self.interaction_radius = 100
 
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        base_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
 
         # Sprites feu
         fire_path = os.path.join(base_dir, "assets", "tilesets", "fire.png")

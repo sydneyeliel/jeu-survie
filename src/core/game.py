@@ -1,16 +1,16 @@
 import pygame
 import pytmx
-from world import World
-from player import Player
-from hud import HUD
-from fishing import FishingSystem
-from treeCutting import TreeCuttingSystem
-from enemy import Enemy
-from systems.itemManager import ItemManager
-from systems.treeManager import TreeManager
-from systems.campfireManager import CampfireManager
-from systems.seedManager import SeedManager
-from systems.ecologyManager import EcologyManager
+from core.world import World
+from entities.player import Player
+from ui.hud import HUD
+from systems.fishingSystem import FishingSystem
+from systems.treeCuttingSystem import TreeCuttingSystem
+from entities.enemy import Enemy
+from managers.itemManager import ItemManager
+from managers.treeManager import TreeManager
+from managers.campfireManager import CampfireManager
+from managers.seedManager import SeedManager
+from managers.ecologyManager import EcologyManager
 
 
 class Game:

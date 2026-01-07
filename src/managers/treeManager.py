@@ -1,6 +1,6 @@
 import pygame
 import random
-from tree import Tree
+from objects.tree import Tree
 
 
 class TreeManager:

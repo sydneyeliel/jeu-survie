@@ -1,6 +1,6 @@
 import pygame
-from statBar import StatBar
-from inventoryUI import InventoryUI
+from ui.statBar import StatBar
+from ui.inventoryUI import InventoryUI
 
 
 class HUD:

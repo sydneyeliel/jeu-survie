@@ -1,6 +1,7 @@
+
 import pygame
-from menu import Menu
-from game import Game
+from ui.menu import Menu
+from core.game import Game
 
 
 def main():

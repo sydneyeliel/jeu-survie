@@ -1,6 +1,6 @@
 import pygame
 import random
-from campfire import Campfire
+from objects.campfire import Campfire
 
 
 class CampfireManager:
