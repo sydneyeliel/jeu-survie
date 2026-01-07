@@ -12,15 +12,25 @@ from systems.campfireManager import CampfireManager
 from systems.seedManager import SeedManager
 from systems.ecologyManager import EcologyManager
 
+# Import de la classe Audio
+from audio import Audio
+
 
 class Game:
-    def __init__(self):
+    def __init__(self, audio):
+        self.audio = audio
+        self.audio.play_music("coc.mp3", volume=0.5)
         pygame.init()
+        pygame.mixer.init()  # initialisation audio
         self.screen = pygame.display.set_mode((1280, 720))
         pygame.display.set_caption("Island Survival - MVP")
         self.clock = pygame.time.Clock()
         self.running = True
         self.debug_mode = False
+
+        # ===== AUDIO =====
+        self.audio = Audio("sounds")  # dossier sounds
+        self.audio.play_music("sounds/game_music.mp3")  # musique de fond du jeu
 
         # Monde (rendu uniquement)
         self.world = World()
@@ -104,10 +114,23 @@ class Game:
                     self.tree_manager.cut_tree(self.tree_cutting.nearest_tree, self.item_manager)
 
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_LEFT: self.player.left_pressed = True
-                if event.key == pygame.K_RIGHT: self.player.right_pressed = True
-                if event.key == pygame.K_UP: self.player.up_pressed = True
-                if event.key == pygame.K_DOWN: self.player.down_pressed = True
+                moved = False
+                if event.key == pygame.K_LEFT:
+                    self.player.left_pressed = True
+                    moved = True
+                if event.key == pygame.K_RIGHT:
+                    self.player.right_pressed = True
+                    moved = True
+                if event.key == pygame.K_UP:
+                    self.player.up_pressed = True
+                    moved = True
+                if event.key == pygame.K_DOWN:
+                    self.player.down_pressed = True
+                    moved = True
+                
+                # Jouer son pas si déplacement
+                if moved:
+                    self.audio.play_sfx("footstep")
                 
                 # Debug pêche
                 if event.key == pygame.K_d:
@@ -118,10 +141,12 @@ class Game:
                 # Ajouter bois au feu avec Y
                 if event.key == pygame.K_y:
                     self.campfire_manager.add_wood_to_campfire(self.player)
+                    self.audio.play_sfx("fire")  # optionnel : son feu
                 
                 # Ajouter poisson au feu avec V
                 if event.key == pygame.K_v:
                     self.campfire_manager.add_fish_to_campfire(self.player)
+                    self.audio.play_sfx("fish_cooked")  # optionnel : son cuisson
                 
                 # Planter une graine avec S
                 if event.key == pygame.K_s:
@@ -135,6 +160,7 @@ class Game:
                         self.player.stats.health = min(self.player.stats.health + 20, self.player.stats.max_health)
                         health_gained = self.player.stats.health - old_health
                         print(f" Poisson cuit mangé ! +{health_gained:.0f} PV (PV: {self.player.stats.health:.0f}/{self.player.stats.max_health})")
+                        self.audio.play_sfx("fish_cooked")  # optionnel : son manger
                     else:
                         print(" Pas de poisson cuit à manger !")
 
@@ -201,9 +227,8 @@ class Game:
         
         #  Interface pêche
         if self.fishing.is_fishing:
-            # Barre de progression en PREMIER (y=20)
             self.fishing.draw(self.screen)
-            prompt_y_offset += 80  # Décale les autres prompts APRÈS la barre
+            prompt_y_offset += 80
         elif self.fishing.is_near_water:
             self.draw_interaction_prompt("F", "Appuie sur F pour pecher", 20, prompt_y_offset)
             prompt_y_offset += prompt_spacing
@@ -212,9 +237,9 @@ class Game:
         if self.tree_cutting.is_near_tree or self.tree_cutting.is_cutting:
             self.tree_cutting.draw(self.screen, y_offset=prompt_y_offset)
             if self.tree_cutting.is_cutting:
-                prompt_y_offset += 80  # Barre de progression
+                prompt_y_offset += 80
             else:
-                prompt_y_offset += 50  # Simple prompt
+                prompt_y_offset += 50
         
         # Interface feu de camp
         nearby_campfire = self.campfire_manager.get_nearby_campfire(self.player)

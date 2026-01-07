@@ -2,81 +2,45 @@ import pygame
 
 
 class Menu:
-    def __init__(self, screen):
+    def __init__(self, screen, audio):
         self.screen = screen
+        self.audio = audio
+        self.options = ["Jouer", "Quitter"]
+        self.index = 0
 
-        # Index séparés pour éviter les bugs
-        self.main_index = 0
-        self.pause_index = 0
+        self.title_font = pygame.font.SysFont("arial", 72, bold=True)
+        self.font = pygame.font.SysFont("arial", 36)
 
-        self.font_title = pygame.font.SysFont("arial", 72, bold=True)
-        self.font_menu = pygame.font.SysFont("arial", 36)
-
-        self.main_options = ["Start", "Quit"]
-        self.pause_options = ["Resume", "Quit"]
-
-    # =========================
-    # MENU PRINCIPAL
-    # =========================
     def update(self, events):
         for event in events:
             if event.type == pygame.KEYDOWN:
 
                 if event.key == pygame.K_UP:
-                    self.main_index = (self.main_index - 1) % len(self.main_options)
+                    self.index = (self.index - 1) % len(self.options)
+                    self.audio.play_sfx("move")
 
                 elif event.key == pygame.K_DOWN:
-                    self.main_index = (self.main_index + 1) % len(self.main_options)
+                    self.index = (self.index + 1) % len(self.options)
+                    self.audio.play_sfx("move")
 
-                elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-                    return "start" if self.main_index == 0 else "quit"
+                elif event.key == pygame.K_RETURN:
+                    self.audio.play_sfx("select")
+                    if self.index == 0:
+                        return "start"
+                    else:
+                        return "quit"
 
         return None
 
-    # =========================
-    # MENU PAUSE
-    # =========================
-    def update_pause(self, events):
-        for event in events:
-            if event.type == pygame.KEYDOWN:
-
-                if event.key == pygame.K_UP:
-                    self.pause_index = (self.pause_index - 1) % len(self.pause_options)
-
-                elif event.key == pygame.K_DOWN:
-                    self.pause_index = (self.pause_index + 1) % len(self.pause_options)
-
-                elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-                    return "resume" if self.pause_index == 0 else "quit"
-
-        return None
-
-    # =========================
-    # RENDER
-    # =========================
-    def render(self, state):
+    def draw(self):
         self.screen.fill((0, 0, 0))
 
-        # ----- Titre -----
-        title = self.font_title.render("SURVIVAL GAME", True, (255, 255, 255))
+        title = self.title_font.render("SURVIVAL ISLAND", True, (255, 255, 255))
         self.screen.blit(title, (640 - title.get_width() // 2, 150))
 
-        if state == "menu":
-            options = self.main_options
-            index = self.main_index
-        else:
-            options = self.pause_options
-            index = self.pause_index
+        for i, text in enumerate(self.options):
+            color = (255, 0, 0) if i == self.index else (255, 255, 255)
+            label = self.font.render(text, True, color)
+            self.screen.blit(label, (640 - label.get_width() // 2, 320 + i * 60))
 
-        # ----- Options -----
-        for i, text in enumerate(options):
-            selected = i == index
-            color = (255, 80, 80) if selected else (255, 255, 255)
-            size = 42 if selected else 36
-
-            font = pygame.font.SysFont("arial", size)
-            label = font.render(text, True, color)
-
-            x = 640 - label.get_width() // 2
-            y = 320 + i * 70
-            self.screen.blit(label, (x, y))
+        pygame.display.flip()
