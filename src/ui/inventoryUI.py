@@ -27,7 +27,7 @@ class InventoryUI:
             ("fish_cooked", "Poisson Cuit"),
             ("seed", "Graines")
         ]
-        current_x = self.x
+        current_x = self.x -30
         for key, label in slots:
             rect = pygame.Rect(current_x, self.y, self.slot_size, self.slot_size)
             pygame.draw.rect(screen, self.slot_bg_color, rect, border_radius=8)
