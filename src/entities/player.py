@@ -35,38 +35,36 @@ class Player(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
 
-        # STATS DE DÉPLACEMENT
+        # Déplacement
         self.speed = 200
         self.position = pygame.Vector2(x, y)
 
-        # ANIMATION SYSTEM
+        # Animation
         try:
             self.animation = AnimationSystem("assets/tilesets/player.png", frame_config, animation_speed=0.15)
-            print(" AnimationSystem Player chargé")
-        except Exception as e:
-            print(f" ERREUR AnimationSystem Player : {e}")
+        except Exception:
             self.animation = None
             self.image = pygame.Surface((32, 32))
             self.image.fill((0, 255, 0))
 
-        # DIRECTION & ÉTAT
+        # Direction
         self.direction = "down"
         self.is_moving = False
 
-        # INPUTS
+        # Inputs
         self.left_pressed = False
         self.right_pressed = False
         self.up_pressed = False
         self.down_pressed = False
 
-        # IMAGE & RECT
+        # Image
         if self.animation:
             self.image = self.animation.get_current_frame()
         
         self.rect = self.image.get_rect()
         self.rect.center = (int(self.position.x), int(self.position.y))
 
-        #  HITBOX COLLISION (pieds du joueur)
+        # Hitbox (pieds)
         hitbox_width = 8
         hitbox_height = 8
         self.hitbox = pygame.Rect(
@@ -76,12 +74,12 @@ class Player(pygame.sprite.Sprite):
             hitbox_height
         )
 
-        # STATS
+        # Stats joueur
         self.stats = PlayerStats()
 
     # ==================== UPDATE PRINCIPAL ====================
-    def update(self, dt, collision_manager=None, tree_group=None):  # ← AJOUTE tree_group ici
-        # Calcul du vecteur de mouvement
+    def update(self, dt, collision_manager=None, tree_group=None):
+        # Vecteur de mouvement
         movement = pygame.Vector2(0, 0)
         
         if self.left_pressed:
@@ -93,17 +91,17 @@ class Player(pygame.sprite.Sprite):
         if self.down_pressed:
             movement.y += 1
 
-        # Normalisation + vitesse
+        # Normalisation
         if movement.length() != 0:
             movement = movement.normalize() * self.speed * dt
             self.is_moving = True
         else:
             self.is_moving = False
 
-        # Déterminer la direction visuelle
+        # Direction visuelle
         self.direction = self.get_direction_from_vector(movement)
 
-        # Déplacement avec collision
+        # Déplacement + collisions
         self._move_with_collision(movement, collision_manager, tree_group)
 
         # Animation
@@ -111,13 +109,14 @@ class Player(pygame.sprite.Sprite):
 
     # ==================== DÉPLACEMENT + COLLISION ====================
     def _move_with_collision(self, movement, collision_manager, tree_group):
-        """Déplacement avec collision des arbres et du terrain"""
-        
+        # Sauvegarde position
         old_position = self.position.copy()
+
+        # Applique mouvement
         self.position += movement
         self.rect.center = (int(self.position.x), int(self.position.y))
         
-        #  Met à jour la hitbox
+        # Met à jour la hitbox
         hitbox_width = 8
         hitbox_height = 8
         self.hitbox = pygame.Rect(
@@ -129,11 +128,11 @@ class Player(pygame.sprite.Sprite):
 
         collision = False
         
-        # Collision avec le terrain
+        # Collision terrain
         if collision_manager and collision_manager.check_collision(self.hitbox):
             collision = True
 
-        #  Collision avec les arbres
+        # Collision arbres
         if tree_group:
             for tree in tree_group:
                 collision_rect = tree.trunk_rect if hasattr(tree, 'trunk_rect') else tree.rect
@@ -141,11 +140,10 @@ class Player(pygame.sprite.Sprite):
                     collision = True
                     break
 
-        # Annuler le mouvement si collision
+        # Annule mouvement si collision
         if collision:
             self.position = old_position
             self.rect.center = (int(self.position.x), int(self.position.y))
-            # Recalcule la hitbox
             self.hitbox = pygame.Rect(
                 self.rect.centerx - hitbox_width // 2,
                 self.rect.bottom - hitbox_height,
@@ -155,7 +153,7 @@ class Player(pygame.sprite.Sprite):
 
     # ==================== ANIMATION ====================
     def update_animation(self, dt):
-        """Gère l'animation selon l'état du joueur"""
+        # Animation selon direction
         if not self.animation:
             return
         
@@ -173,7 +171,7 @@ class Player(pygame.sprite.Sprite):
 
     # ==================== DIRECTION ====================
     def get_direction_from_vector(self, movement):
-        """Détermine la direction selon le vecteur de mouvement"""
+        # Détermine direction simple
         x = movement.x
         y = movement.y
         

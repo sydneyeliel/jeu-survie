@@ -57,9 +57,7 @@ def main():
             game.update(dt)
 
             # Vérifier Game Over
-            current_ecology = game.ecology_manager.get_debug_info(
-                game.tree_manager, game.player.stats
-            )["score"]
+            current_ecology = game.ecology_manager.ecology_score
 
             if game.player.stats.health <= 0 or current_ecology <= 0:
                 menu.index = 0
@@ -74,7 +72,7 @@ def main():
                 state = "game"
                 
             elif action == "quit":
-                running = False  # Quitter complètement le jeu
+                running = False
 
         # ---------- GAME OVER ----------
         elif state == "gameover":

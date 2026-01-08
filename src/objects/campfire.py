@@ -78,7 +78,6 @@ class Campfire(pygame.sprite.Sprite):
             self.wood_count += 1
             if self.wood_count == 1:
                 self.current_burn_timer = self.burn_time_per_wood
-            print(f" Bois ajouté ! ({self.wood_count}/{self.max_wood})")
             return True
         return False
 
@@ -87,7 +86,6 @@ class Campfire(pygame.sprite.Sprite):
             self.cooking_fish += 1
             if self.cooking_fish == 1:
                 self.current_cook_timer = self.cook_time_per_fish
-            print(f"🐟 Poisson mis à cuire ! ({self.cooking_fish}/{self.max_cooking_fish})")
             return True
         return False
 
@@ -112,13 +110,11 @@ class Campfire(pygame.sprite.Sprite):
             
             if self.current_burn_timer <= 0:
                 self.wood_count -= 1
-                print(f" Un bois consumé ! Reste : {self.wood_count}/{self.max_wood}")
                 
                 if self.wood_count > 0:
                     self.current_burn_timer = self.burn_time_per_wood
                 else:
                     self.current_burn_timer = 0
-                    print(" Feu éteint !")
 
         # Cuisson du poisson (seulement si feu allumé)
         if self.cooking_fish > 0 and self.is_on:
@@ -126,7 +122,6 @@ class Campfire(pygame.sprite.Sprite):
             
             if self.current_cook_timer <= 0:
                 self.cooking_fish -= 1
-                print(f" Poisson cuit ! Reste à cuire : {self.cooking_fish}/{self.max_cooking_fish}")
                 
                 if self.cooking_fish > 0:
                     self.current_cook_timer = self.cook_time_per_fish

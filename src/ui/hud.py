@@ -12,7 +12,7 @@ class HUD:
         
         # Position GAUCHE (Pour les barres)
         bar_x = 30
-        bar_y = 720 - 120  # Juste 2 barres maintenant
+        bar_y = 720 - 120  
         
         # Position DROITE (Pour l'inventaire)
         inv_x = 1280 - 250 

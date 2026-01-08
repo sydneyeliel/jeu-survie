@@ -19,7 +19,6 @@ class StatBar:
         base_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
         base_path = os.path.join(base_dir, "assets", "images")
         
-        print(f"--- Chargement UI depuis : {base_path}")
 
         try:
             # 1. Chargement
@@ -45,7 +44,6 @@ class StatBar:
             self.h = self.BAR_SIZE[1]
             
         except Exception as e:
-            print(f" ERREUR UI : {e}")
             # Fallback
             self.empty_img = pygame.Surface(self.BAR_SIZE); self.empty_img.fill((50, 50, 50))
             self.fill_img = pygame.Surface(self.BAR_SIZE); self.fill_img.fill((200, 0, 0))
